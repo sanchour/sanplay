@@ -1196,26 +1196,8 @@ function sheetPage(p) {
       <button class="gr" data-spush="notes"><span class="ico" style="--k:#ff9f0a">${I.note}</span>Notes<span class="v">${nn}</span><span class="chv">${I.r}</span></button>
       <button class="gr" data-opd><span class="ico" style="--k:#bf5af2">${I.clock}</span>One Video a Day<span class="tg${S.prefs.onePerDay ? ' on' : ''}"></span></button>
       <button class="gr" data-spush="backup"><span class="ico" style="--k:#30d158">${I.share}</span>Backup<span class="chv" style="margin-left:auto">${I.r}</span></button>
-      <button class="gr" data-spush="keys"><span class="ico" style="--k:#5e5ce6">${I.kb}</span>Keyboard Shortcuts<span class="chv" style="margin-left:auto">${I.r}</span></button>
       <button class="gr" data-v="about"><span class="ico" style="--k:#0a84ff">${I.info}</span>About Sanplay<span class="chv" style="margin-left:auto">${I.r}</span></button></div><p class="gf"></p>
     <div class="gp"><button class="gr dz" id="rst">Reset All Data</button></div><p class="gf" id="rstc"></p>`;
-  }
-  if (p === 'keys') {
-    const kr = (label, keys) => `<div class="gr"><span>${esc(label)}</span><span class="ks">${keys}</span></div>`;
-    return `<div class="sh sub">${back('Settings')}<h2>Keyboard Shortcuts</h2><span style="min-width:70px"></span></div>
-      <p class="gh">Navigation</p><div class="gp">
-        ${kr('Search', '<kbd>/</kbd>')}
-        ${kr('Close / exit Cinema Mode', '<kbd>Esc</kbd>')}
-      </div><p class="gf"></p>
-      <p class="gh">Video Player</p><div class="gp">
-        ${kr('Play or pause', '<kbd>Space</kbd> / <kbd>K</kbd>')}
-        ${kr('Cinema mode', '<kbd>C</kbd>')}
-        ${kr('Fullscreen', '<kbd>F</kbd>')}
-        ${kr('Mute or unmute', '<kbd>M</kbd>')}
-        ${kr('Seek 5 seconds', '<kbd>←</kbd> <kbd>→</kbd>')}
-        ${kr('Seek 10 seconds', '<kbd>J</kbd> <kbd>L</kbd>')}
-        ${kr('Jump to 0%–90%', '<kbd>0</kbd>–<kbd>9</kbd>')}
-      </div><p class="gf">Shortcuts work anywhere on desktop when not typing in Search or Notes.</p>`;
   }
   if (p === 'backup') {
     const lb = S.lastBackup ? Math.floor((now() - S.lastBackup) / 86400000) : null;
