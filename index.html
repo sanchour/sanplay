@@ -100,7 +100,7 @@ svg{width:1em;height:1em;flex:none}
 
 <style>
 /* ---------- hero ---------- */
-.bb{position:relative;height:95vh;min-height:600px;margin:0 0 -84px;overflow:hidden}
+.bb{position:relative;height:97vh;min-height:620px;margin:0 0 -54px;overflow:hidden}
 .bb>img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;filter:saturate(1.22) contrast(1.06) brightness(1.04)}
 .bb::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 62% 72% at 14% 86%,rgba(11,11,12,.84) 0%,rgba(11,11,12,.52) 48%,transparent 82%),linear-gradient(82deg,rgba(11,11,12,.82) 0%,rgba(11,11,12,.58) 26%,rgba(11,11,12,.22) 46%,transparent 62%),linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.12) 10%,transparent 22%)}
 .bb::after{content:"";position:absolute;inset:auto 0 0;height:44%;z-index:1;pointer-events:none;background:linear-gradient(180deg,transparent 0%,rgba(11,11,12,.22) 38%,rgba(11,11,12,.74) 74%,var(--bg) 100%)}
@@ -982,7 +982,6 @@ function showTitle(id, autoplay) {
   setDocTitle();
   if (noteOpen) wireNote();
   if (autoplay) play(id);
-  else if ((!v.src || v.src === 'yt') && location.protocol !== 'file:') mountYT(v, false);
 }
 function closeTitle(skipBack, skipRender) {
   const lay = $('#lay');
@@ -1118,9 +1117,9 @@ function mountYT(v, auto) {
   const start = S.prog[id] && !S.watched[id] ? Math.floor(Math.max(0, (S.prog[id].t || 0) - 3)) : 0;
   if (ytMsg) { removeEventListener('message', ytMsg); ytMsg = null; }
   hero.querySelector('.player')?.remove();
-  ytHeard = false; ytWantPlay = auto; ytId = id;
+  ytHeard = false; ytWantPlay = false; ytId = id;
   ytState = {t: start, d: (v.mins || 0) * 60, state: auto ? 3 : -1, muted: false};
-  const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=${auto ? 1 : 0}&enablejsapi=1&rel=0&playsinline=1&iv_load_policy=3${start > 0 ? `&start=${start}` : ''}&origin=${encodeURIComponent(location.origin)}`;
+  const src = `https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=${auto ? 1 : 0}&enablejsapi=1&rel=0&playsinline=1&iv_load_policy=3${start > 0 ? `&start=${start}` : ''}&origin=${encodeURIComponent(location.origin)}`;
   hero.insertAdjacentHTML('beforeend', `<div class="player${auto ? '' : ' warm'}"><iframe id="yt" src="${esc(src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`);
   const sendYT = (func, args = []) => $('#yt')?.contentWindow?.postMessage(JSON.stringify({event: 'command', func, args}), '*');
   ytp = {
