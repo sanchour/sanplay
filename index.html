@@ -632,7 +632,7 @@ function home() {
   out += row('My List', list, {all: 'list'});
   out += row('Hidden Gems', ranked(fresh.filter(v => v.gem), 7).slice(0, 20), {sub: 'from smaller makers'});
   colOrder.forEach((r, i) => {
-    out += row(r, ranked(colVids(r)).slice(0, 24), {all: 'col:' + r});
+    out += row(r, ranked(colVids(r)).slice(0, 16), {all: 'col:' + r});
     if (i === 6) out += row(taste ? 'Collections You Might Love' : 'Wander Somewhere New', tilesB, {tiles: true, all: 'collections'});
     if (i === 16) out += row('Themes to Get Lost In', THEMES.map(t => t.cols[Math.floor(rjit(t.theme, 2) * t.cols.length)].name).filter(r => colVids(r).length), {tiles: true, all: 'collections'});
   });
@@ -1209,7 +1209,7 @@ let wasPhone = isPhone();
 addEventListener('resize', () => { if (isPhone() !== wasPhone) { wasPhone = isPhone(); render(true); } });
 
 /* ================= boot ================= */
-fetch('data.json?v=' + 1796715777).then(r => r.json()).then(d => {
+fetch('data.json?v=' + 1796715778).then(r => r.json()).then(d => {
   THEMES = d.themes; DATA = d.videos;
   for (const v of DATA) { BY.set(v.id, v); v.tags = v.tags || []; if (!BY_ROW.has(v.row)) BY_ROW.set(v.row, []); BY_ROW.get(v.row).push(v); }
   for (const t of THEMES) for (const c of t.cols) { COLS.set(c.name, c); ROWS.push(c.name); }
