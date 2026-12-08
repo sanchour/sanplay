@@ -645,7 +645,7 @@ function aboutPage() {
   <h2>Credits &amp; removal</h2>
   <p>Sanplay is a non-commercial personal project and hosts no video files. All videos belong to their creators and play via official embeds. If you are a creator and want a video removed or credited differently, open an issue on GitHub.</p>
   <h2>Shortcuts</h2>
-  <ul><li><kbd>/</kbd> to search</li><li><kbd>Esc</kbd> to close modals or search</li></ul>
+  <ul><li><kbd>/</kbd> to search, <kbd>Esc</kbd> to close</li><li>Player: <kbd>Space</kbd> / <kbd>K</kbd> play or pause, <kbd>←</kbd> <kbd>→</kbd> or <kbd>J</kbd> <kbd>L</kbd> seek, <kbd>M</kbd> mute, <kbd>F</kbd> fullscreen</li></ul>
   </article>`;
 }
 
@@ -694,7 +694,7 @@ function results() {
       <p class="lab">${esc(t0.row)}</p><h4>${hl(t0.title, words)}</h4><p class="ch">${hl(t0.channel, words)}</p>${metaLine(t0)}<p class="ds">${esc(t0.desc)}</p>
       <div class="acts"><button class="btn w" data-play="${esc(t0.id)}">${I.play}Play</button><button class="btn g" data-id="${esc(t0.id)}">${I.info}Details</button></div></div></div></div>
     ${rest.length ? `<div class="blk"><h3>Videos<small>${scored.length} results</small></h3><div class="grid">${rest.slice(0, 160).map(v => card(v, {ch: true})).join('')}</div></div>` : ''}
-    ${chans.length ? `<div class="blk"><h3>Channels</h3><div class="chs">${chans.map(([c, n]) => `<button class="chn" data-q="${esc(c)}"><i style="--tint:${tint(c)}">${esc(c.replace(/^the\s+/i, '').charAt(0).toUpperCase())}</i><span>${esc(c)}</span><small>${n} video${n > 1 ? 's' : ''}</small></button>`).join('')}</div></div>` : ''}
+    ${chans.length ? `<div class="blk"><h3>Channels</h3><div class="chs">${chans.map(([c, n]) => `<button class="chn" data-ch="${esc(c)}"><i style="--tint:${tint(c)}">${esc(c.replace(/^the\s+/i, '').charAt(0).toUpperCase())}</i><span>${esc(c)}</span><small>${n} video${n > 1 ? 's' : ''}</small></button>`).join('')}</div></div>` : ''}
     ${cols.length ? `<div class="blk"><h3>Collections</h3><div class="tgrid">${cols.map(tileHTML).join('')}</div></div>` : ''}`;
 }
 
@@ -710,6 +710,7 @@ function render(keep) {
   else if (view === 'list') m.innerHTML = listPage('My List', '', Object.keys(S.list).filter(id => BY.has(id)).sort((a, b) => S.list[b] - S.list[a]).map(id => BY.get(id)), {edit: true, empty: emptyBox('Your list is empty', 'Tap + on any video to save it for later.')});
   else if (view === 'watched') m.innerHTML = listPage('Watched', '', Object.keys(S.watched).filter(id => BY.has(id)).sort((a, b) => S.watched[b] - S.watched[a]).map(id => BY.get(id)), {edit: true, empty: emptyBox('Nothing watched yet', 'Videos you finish show up here automatically.')});
   else if (view.startsWith('col:')) { profile(); const r = view.slice(4), c = COLS.get(r); m.innerHTML = listPage(r, c ? c.blurb : '', ranked(colVids(r)), {empty: ''}); }
+  else if (view.startsWith('ch:')) { const ch = view.slice(3), items = DATA.filter(v => v.channel === ch && !hidden(v.id)).sort((a, b) => (+b.year || 0) - (+a.year || 0)), mins = items.reduce((s, v) => s + (v.mins || 0), 0); m.innerHTML = listPage(ch, `${items.length} video${items.length === 1 ? '' : 's'}${mins ? ' · ' + hm(mins) : ''}`, items, {empty: emptyBox('No videos found', '')}); }
   const nv = view.startsWith('col:') ? 'collections' : view;
   $$('#nav button,#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === nv));
   $('#sbtn').classList.toggle('on', view === 'search');
@@ -719,9 +720,9 @@ function render(keep) {
   onScroll();
 }
 function go(v, push = true) {
-  if (v === view && !v.startsWith('col:')) { $('#main').scrollTo({top: 0, behavior: 'smooth'}); return; }
+  if (v === view && !v.startsWith('col:') && !v.startsWith('ch:')) { $('#main').scrollTo({top: 0, behavior: 'smooth'}); return; }
   view = v; editing = false;
-  if (push) history.pushState({v}, '', v === 'home' ? location.pathname : '#' + (v.startsWith('col:') ? 'c-' + encodeURIComponent(v.slice(4)) : v));
+  if (push) history.pushState({v}, '', v === 'home' ? location.pathname : '#' + (v.startsWith('col:') ? 'c-' + encodeURIComponent(v.slice(4)) : v.startsWith('ch:') ? 'ch-' + encodeURIComponent(v.slice(3)) : v));
   render(false);
   if (v === 'search' && !isPhone()) setTimeout(() => $('#q')?.focus(), 60);
 }
@@ -778,7 +779,7 @@ function titleHTML(v) {
       <button class="cb${noteOpen || S.notes[v.id] ? ' on' : ''}" data-note data-l="Notes" aria-label="Notes">${noteOpen || S.notes[v.id] ? I.notef : I.note}<span class="tip">Notes</span></button></div>
     <div id="notewrap">${noteOpen ? noteHTML(v) : ''}</div>
     <div class="two"><p class="d">${esc(v.desc)}</p>
-      <div><p class="kv"><span>Made by </span>${esc(v.channel)}</p><p class="kv"><span>Topics </span>${v.tags.map(t => `<button data-q="${esc(t)}">${esc(cap(t))}</button>`).join(', ')}</p>
+      <div><p class="kv"><span>Made by </span><button data-ch="${esc(v.channel)}">${esc(v.channel)}</button></p><p class="kv"><span>Topics </span>${v.tags.map(t => `<button data-q="${esc(t)}">${esc(cap(t))}</button>`).join(', ')}</p>
       <p class="kv"><span>Collection </span><button data-col="${esc(v.row)}">${esc(v.row)}</button></p><p class="kv"><span>Watch on </span><a href="${esc(watchURL(v))}" target="_blank" rel="noopener" style="font-weight:600">${srcName(v)} ↗</a></p></div></div>
     <section class="sect"><h3>Read More</h3>${readMore(v)}</section>
     ${more.length ? `<section class="sect"><h3>More Like This</h3><div class="mlt">${more.map(o => `<button class="mc" data-id="${esc(o.id)}"><div class="th">${imgTag(o)}</div>${metaLine(o)}<div class="t">${esc(o.title)}</div><div class="c">${esc(o.channel)}</div></button>`).join('')}</div></section>` : ''}
@@ -818,6 +819,7 @@ addEventListener('popstate', () => {
 });
 function routeFromHash() {
   const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith('ch-')) return 'ch:' + h.slice(3);
   if (h.startsWith('c-')) return 'col:' + h.slice(2);
   return TITLES[h] ? h : 'home';
 }
@@ -1036,6 +1038,7 @@ document.addEventListener('click', e => {
   if (d.copynote !== undefined) return copyNote();
   if (d.close !== undefined) return closeTitle();
   if (d.col) { if (cur) closeTitle(); return go('col:' + d.col); }
+  if (d.ch) { if (cur) closeTitle(); return go('ch:' + d.ch); }
   if (d.all) { if (cur) closeTitle(); return go(d.all); }
   if (d.q) { if (cur) closeTitle(); q = d.q; addRecent(q); if (view !== 'search') go('search'); else render(false); const i = $('#q'); if (i) i.value = q; $('#sfield')?.classList.add('has'); results(); return; }
   if (d.clearRecent !== undefined) { recent = []; try { localStorage.removeItem('sanplay.recent'); } catch (err) {} return results(); }
@@ -1062,7 +1065,26 @@ document.addEventListener('mousedown', e => { if (e.target.closest('[data-cmd]')
 document.addEventListener('keydown', e => {
   if (e.target.id === 'q' && e.key === 'Enter') { addRecent(q); e.target.blur(); return; }
   if (e.key === 'Escape') { if ($('#sheet').classList.contains('on')) return closeSheet(); if ($('#lay').classList.contains('on')) return closeTitle(); if (view === 'search') return go('home'); }
-  if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !document.activeElement.isContentEditable) { e.preventDefault(); go('search'); }
+  const typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
+  if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === '/') { e.preventDefault(); go('search'); return; }
+  if (!cur || !$('#lay').classList.contains('on') || $('#sheet').classList.contains('on')) return;
+  const k = e.key.toLowerCase();
+  if (e.code === 'Space' || k === 'k') {
+    e.preventDefault();
+    if (!ytp || !ytp.getPlayerState) return play(cur.id);
+    ytp.getPlayerState() === 1 ? ytp.pauseVideo() : ytp.playVideo();
+  } else if (ytp && ytp.seekTo && (e.key === 'ArrowLeft' || k === 'j')) {
+    e.preventDefault(); ytp.seekTo(Math.max(0, (ytp.getCurrentTime() || 0) - (k === 'j' ? 10 : 5)), true);
+  } else if (ytp && ytp.seekTo && (e.key === 'ArrowRight' || k === 'l')) {
+    e.preventDefault(); const d = ytp.getDuration() || 0, t = (ytp.getCurrentTime() || 0) + (k === 'l' ? 10 : 5); ytp.seekTo(d ? Math.min(d, t) : t, true);
+  } else if (ytp && ytp.isMuted && k === 'm') {
+    e.preventDefault(); ytp.isMuted() ? ytp.unMute() : ytp.mute();
+  } else if (k === 'f') {
+    e.preventDefault(); document.fullscreenElement ? document.exitFullscreen?.() : $('#hero')?.requestFullscreen?.();
+  } else if (ytp && ytp.seekTo && /^[0-9]$/.test(e.key)) {
+    const d = ytp.getDuration(); if (d) { e.preventDefault(); ytp.seekTo(d * (+e.key / 10), true); }
+  }
 });
 document.addEventListener('change', e => { if (e.target.id !== 'imp') return; const f = e.target.files[0]; if (f) f.text().then(x => merge(JSON.parse(x))).catch(() => toast('That isn’t a Sanplay backup')); });
 let qT = null;
