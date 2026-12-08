@@ -158,7 +158,8 @@ svg{width:1em;height:1em;flex:none}
 .pb{position:absolute;left:10px;right:10px;bottom:8px;height:4px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}.pb i{display:block;height:100%;background:var(--red)}
 .cd .t{font-size:17px;font-weight:700;color:var(--t2);margin:9px 2px 0;line-height:1.28;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media (max-width:760px){.cd .t{font-size:15.5px}}
-.cd .c{font-size:13px;color:var(--t4);margin:2px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd .c{font-size:13px;color:var(--t4);margin:2px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;max-width:100%}
+.cd .c:hover,.mc .c:hover,.top .ch:hover{color:#fff;text-decoration:underline;cursor:pointer}
 .cd .xm{position:absolute;top:-8px;left:-8px;z-index:3;width:30px;height:30px;border-radius:50%;background:#ff453a;color:#fff;display:none;place-items:center;font-size:16px;box-shadow:0 2px 10px rgba(0,0,0,.5)}
 .editing .cd .xm{display:grid}
 .cw-x{position:absolute;top:8px;right:8px;z-index:3;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.68);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;display:grid;place-items:center;font-size:14px;opacity:0;transition:opacity .2s,background .2s}
@@ -566,7 +567,7 @@ function card(v, o = {}) {
   const p = S.prog[v.id], w = S.watched[v.id], pct = p && p.d ? Math.min(100, Math.round(p.t / p.d * 100)) : 0;
   const bd = [w && !o.prog ? '<span class="w">WATCHED</span>' : '', v.lang && v.lang !== 'en' ? `<span>${esc(v.lang.toUpperCase())}</span>` : '', S.notes[v.id] ? '<span>NOTE</span>' : ''].join('');
   return `<button class="cd" data-id="${esc(v.id)}" aria-label="${esc(v.title)}">${o.edit ? `<span class="xm" data-rm="${esc(v.id)}" role="button" aria-label="Remove">${I.minus}</span>` : ''}<div class="th">${imgTag(v)}${bd ? `<div class="bd">${bd}</div>` : ''}${o.prog ? `<span class="cw-x" data-cw="${esc(v.id)}" role="button" aria-label="Dismiss">${I.x}</span><div class="pb"><i style="width:${Math.max(4, pct)}%"></i></div>` : v.mins ? `<span class="du">${dur(v.mins)}</span>` : ''}</div>
-    <div class="t">${esc(v.title)}</div>${o.ch ? `<div class="c">${esc(v.channel)}</div>` : ''}</button>`;
+    <div class="t">${esc(v.title)}</div>${o.ch ? `<span class="c" data-ch="${esc(v.channel)}">${esc(v.channel)}</span>` : ''}</button>`;
 }
 const tileHTML = r => { const vs = colVids(r); if (!vs.length) return ''; const top = ranked(vs, 5)[0]; return `<button class="tile" data-col="${esc(r)}" style="--tint:${tint(r)}">${imgTag(top)}<b>${esc(r)}</b><small>${vs.length} videos</small></button>`; };
 function row(title, items, o = {}) {
@@ -697,7 +698,7 @@ function results() {
   const chans = Object.entries(chMap).filter(([c, n]) => n >= 2 || words.some(w => c.toLowerCase().includes(w))).sort((a, b) => b[1] - a[1]).slice(0, 12);
   const t0 = scored[0], rest = scored.slice(1);
   el.innerHTML = `<div class="blk"><h3>Top Result</h3><div class="top"><div class="th" data-id="${esc(t0.id)}">${imgTag(t0, true)}</div><div>
-      <p class="lab">${esc(t0.row)}</p><h4>${hl(t0.title, words)}</h4><p class="ch">${hl(t0.channel, words)}</p>${metaLine(t0)}<p class="ds">${esc(t0.desc)}</p>
+      <p class="lab">${esc(t0.row)}</p><h4>${hl(t0.title, words)}</h4><p class="ch" data-ch="${esc(t0.channel)}">${hl(t0.channel, words)}</p>${metaLine(t0)}<p class="ds">${esc(t0.desc)}</p>
       <div class="acts"><button class="btn w" data-play="${esc(t0.id)}">${I.play}Play</button><button class="btn g" data-id="${esc(t0.id)}">${I.info}Details</button></div></div></div></div>
     ${rest.length ? `<div class="blk"><h3>Videos<small>${scored.length} results</small></h3><div class="grid">${rest.slice(0, 160).map(v => card(v, {ch: true})).join('')}</div></div>` : ''}
     ${chans.length ? `<div class="blk"><h3>Channels</h3><div class="chs">${chans.map(([c, n]) => `<button class="chn" data-ch="${esc(c)}"><i style="--tint:${tint(c)}">${esc(c.replace(/^the\s+/i, '').charAt(0).toUpperCase())}</i><span>${esc(c)}</span><small>${n} video${n > 1 ? 's' : ''}</small></button>`).join('')}</div></div>` : ''}
@@ -788,7 +789,7 @@ function titleHTML(v) {
       <div><p class="kv"><span>Made by </span><button data-ch="${esc(v.channel)}">${esc(v.channel)}</button></p><p class="kv"><span>Topics </span>${v.tags.map(t => `<button data-q="${esc(t)}">${esc(cap(t))}</button>`).join(', ')}</p>
       <p class="kv"><span>Collection </span><button data-col="${esc(v.row)}">${esc(v.row)}</button></p><p class="kv"><span>Watch on </span><a href="${esc(watchURL(v))}" target="_blank" rel="noopener" style="font-weight:600">${srcName(v)} ↗</a></p></div></div>
     <section class="sect"><h3>Read More</h3>${readMore(v)}</section>
-    ${more.length ? `<section class="sect"><h3>More Like This</h3><div class="mlt">${more.map(o => `<button class="mc" data-id="${esc(o.id)}"><div class="th">${imgTag(o)}</div>${metaLine(o)}<div class="t">${esc(o.title)}</div><div class="c">${esc(o.channel)}</div></button>`).join('')}</div></section>` : ''}
+    ${more.length ? `<section class="sect"><h3>More Like This</h3><div class="mlt">${more.map(o => `<button class="mc" data-id="${esc(o.id)}"><div class="th">${imgTag(o)}</div>${metaLine(o)}<div class="t">${esc(o.title)}</div><span class="c" data-ch="${esc(o.channel)}">${esc(o.channel)}</span></button>`).join('')}</div></section>` : ''}
   </div>`;
 }
 function openTitle(id, autoplay) {
@@ -805,11 +806,11 @@ function showTitle(id, autoplay) {
   if (noteOpen) wireNote();
   if (autoplay) play(id);
 }
-function closeTitle(fromPop) {
+function closeTitle(skipBack, skipRender) {
   if (!$('#lay').classList.contains('on')) return;
   saveNote(); stopPlayer(); $('#lay').classList.remove('on'); document.body.classList.remove('noscroll'); cur = null;
-  if (!fromPop && location.hash.startsWith('#v-')) history.back();
-  render(true);
+  if (!skipBack && location.hash.startsWith('#v-')) history.back();
+  if (!skipRender) render(true);
 }
 function patchTitle() {
   if (!cur) return;
@@ -1051,7 +1052,7 @@ function exportNotesMd() {
 
 /* ================= events ================= */
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-cw],[data-rm],[data-play],button,a,[data-id],[data-sclose],label'); if (!t) { if (e.target.id === 'lay') closeTitle(); return; }
+  const t = e.target.closest('[data-cw],[data-rm],[data-ch],[data-play],button,a,[data-id],[data-sclose],label'); if (!t) { if (e.target.id === 'lay') closeTitle(); return; }
   const d = t.dataset;
   if (d.cw) { e.stopPropagation(); delete S.prog[d.cw]; if (S.last && S.last.id === d.cw) S.last = null; save(); render(true); toast('Removed from Continue Watching'); return; }
   if (d.rm) { e.stopPropagation(); if (view === 'list') delete S.list[d.rm]; else { delete S.watched[d.rm]; } save(); touch(); render(true); toast('Removed'); return; }
@@ -1059,7 +1060,7 @@ document.addEventListener('click', e => {
   if (d.sclose !== undefined) return closeSheet();
   if (d.sback !== undefined) { stack.pop(); return refreshSheet('pop'); }
   if (d.spush) { stack.push(d.spush); return refreshSheet('push'); }
-  if (d.v) { if ($('#sheet').classList.contains('on')) closeSheet(); if (cur) closeTitle(); return go(d.v); }
+  if (d.v) { if ($('#sheet').classList.contains('on')) closeSheet(); if (cur) closeTitle(true, true); return go(d.v); }
   if (d.play) { e.stopPropagation(); return play(d.play); }
   if (d.ls) return toggleList(d.ls);
   if (d.wt) return toggleSeen(d.wt);
@@ -1068,10 +1069,10 @@ document.addEventListener('click', e => {
   if (d.cmd) { e.preventDefault(); return noteCmd(d.cmd); }
   if (d.copynote !== undefined) return copyNote();
   if (d.close !== undefined) return closeTitle();
-  if (d.col) { if (cur) closeTitle(); return go('col:' + d.col); }
-  if (d.ch) { if (cur) closeTitle(); return go('ch:' + d.ch); }
-  if (d.all) { if (cur) closeTitle(); return go(d.all); }
-  if (d.q) { if (cur) closeTitle(); q = d.q; addRecent(q); if (view !== 'search') go('search'); else render(false); const i = $('#q'); if (i) i.value = q; $('#sfield')?.classList.add('has'); results(); return; }
+  if (d.col) { if (cur) closeTitle(true, true); return go('col:' + d.col); }
+  if (d.ch) { e.stopPropagation(); if (cur) closeTitle(true, true); return go('ch:' + d.ch); }
+  if (d.all) { if (cur) closeTitle(true, true); return go(d.all); }
+  if (d.q) { if (cur) closeTitle(true, true); q = d.q; addRecent(q); if (view !== 'search') go('search'); else render(false); const i = $('#q'); if (i) i.value = q; $('#sfield')?.classList.add('has'); results(); return; }
   if (d.clearRecent !== undefined) { recent = []; try { localStorage.removeItem('sanplay.recent'); } catch (err) {} return results(); }
   if (d.vm) { S.prefs.view = d.vm; save(); return render(true); }
   if (d.edit !== undefined) { editing = !editing; return render(true); }
