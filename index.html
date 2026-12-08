@@ -870,7 +870,7 @@ function titleHTML(v) {
       <div><p class="kv"><span>Made by </span><button data-ch="${esc(v.channel)}">${esc(v.channel)}</button></p><p class="kv"><span>Topics </span>${v.tags.map(t => `<button data-tag="${esc(t)}">${esc(cap(t))}</button>`).join(', ')}</p>
       <p class="kv"><span>Collection </span><button data-col="${esc(v.row)}">${esc(v.row)}</button></p><p class="kv"><span>Watch on </span><a href="${esc(watchURL(v))}" target="_blank" rel="noopener" style="font-weight:600">${srcName(v)} ↗</a></p></div></div>
     <section class="sect"><h3>Read More</h3>${readMore(v)}</section>
-    ${more.length ? `<section class="sect"><h3>More Like This</h3><div class="mlt">${more.map(o => `<button class="mc" data-id="${esc(o.id)}"><div class="th">${imgTag(o)}</div>${metaLine(o)}<div class="t">${esc(o.title)}</div><span class="c" data-ch="${esc(o.channel)}">${esc(o.channel)}</span></button>`).join('')}</div></section>` : ''}
+    ${more.length ? `<section class="sect"><h3>More Like This</h3><div class="mlt">${more.map(o => card(o)).join('')}</div></section>` : ''}
   </div>`;
 }
 function openTitle(id, autoplay) {
