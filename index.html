@@ -1108,11 +1108,15 @@ function sheetPage(p) {
     <div class="gp"><button class="gr" data-spush="taste"><span class="ico" style="--k:#ff375f">${I.upf}</span>Your Taste<span class="v">${taste ? '' : 'Not trained yet'}</span><span class="chv">${I.r}</span></button>
       <button class="gr" data-spush="notes"><span class="ico" style="--k:#ff9f0a">${I.note}</span>Notes<span class="v">${nn}</span><span class="chv">${I.r}</span></button>
       <button class="gr" data-spush="hidden"><span class="ico" style="--k:#636366">${I.downf}</span>Hidden Videos<span class="v">${hid}</span><span class="chv">${I.r}</span></button>
+      <button class="gr" data-spush="backup"><span class="ico" style="--k:#30d158">${I.share}</span>Backup<span class="chv" style="margin-left:auto">${I.r}</span></button>
       <button class="gr" data-v="about"><span class="ico" style="--k:#0a84ff">${I.info}</span>About Sanplay<span class="chv" style="margin-left:auto">${I.r}</span></button></div><p class="gf"></p>
-    <p class="gh">Backup</p><div class="gp"><button class="gr a" id="exp">Export Backup File</button><label class="gr a" style="cursor:pointer">Import Backup File<input id="imp" type="file" accept=".json,application/json" hidden></label>
-      <button class="gr" data-tog="notesInBackup">Include Notes in Backup<span class="tg${S.prefs.notesInBackup ? ' on' : ''}"></span></button></div>
-    <p class="gf">Everything lives only in this browser. Export a backup here and import it on your other device; importing merges and never deletes.</p>
     <div class="gp"><button class="gr dz" id="rst">Reset All Data</button></div><p class="gf" id="rstc"></p>`;
+  }
+  if (p === 'backup') {
+    return `<div class="sh sub">${back('Settings')}<h2>Backup</h2><span style="min-width:70px"></span></div>
+      <div class="gp"><button class="gr a" id="exp">Export Backup File</button><label class="gr a" style="cursor:pointer">Import Backup File<input id="imp" type="file" accept=".json,application/json" hidden></label>
+      <button class="gr" data-tog="notesInBackup">Include Notes in Backup<span class="tg${S.prefs.notesInBackup ? ' on' : ''}"></span></button></div>
+      <p class="gf">Everything lives only in this browser. Export a backup here and import it on your other device; importing merges and never deletes.</p>`;
   }
   if (p === 'taste') {
     const tags = Object.entries(P).filter(([f]) => f.startsWith('t:')).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 14);
