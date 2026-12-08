@@ -727,6 +727,7 @@ function render(keep) {
   }
   else if (view.startsWith('col:')) { profile(); const r = view.slice(4), c = COLS.get(r); m.innerHTML = listPage(r, c ? c.blurb : '', ranked(colVids(r)), {empty: ''}); }
   else if (view.startsWith('ch:')) { const ch = view.slice(3), items = DATA.filter(v => v.channel === ch && !hidden(v.id)).sort((a, b) => (+b.year || 0) - (+a.year || 0)), mins = items.reduce((s, v) => s + (v.mins || 0), 0); m.innerHTML = listPage(ch, `${items.length} video${items.length === 1 ? '' : 's'}${mins ? ' · ' + hm(mins) : ''}`, items, {empty: emptyBox('No videos found', '')}); }
+  else if (view.startsWith('tag:')) { profile(); const tag = view.slice(4), items = ranked(vis().filter(v => v.tags.includes(tag))), mins = items.reduce((s, v) => s + (v.mins || 0), 0); m.innerHTML = listPage(cap(tag), `${items.length} video${items.length === 1 ? '' : 's'}${mins ? ' · ' + hm(mins) : ''}`, items, {empty: emptyBox('No videos found', '')}); }
   const nv = view.startsWith('col:') ? 'collections' : view;
   $$('#nav button,#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === nv));
   $('#sbtn').classList.toggle('on', view === 'search');
@@ -734,11 +735,17 @@ function render(keep) {
   wireRows();
   m.scrollTop = keep ? y : 0;
   onScroll();
+  setDocTitle();
+}
+function setDocTitle() {
+  if (cur) { document.title = `${cur.title} — Sanplay`; return; }
+  const t = view === 'home' ? '' : view.startsWith('col:') ? view.slice(4) : view.startsWith('ch:') ? view.slice(3) : view.startsWith('tag:') ? cap(view.slice(4)) : (TITLES[view] || '');
+  document.title = t ? `${t} — Sanplay` : 'Sanplay';
 }
 function go(v, push = true) {
-  if (v === view && !v.startsWith('col:') && !v.startsWith('ch:')) { $('#main').scrollTo({top: 0, behavior: 'smooth'}); return; }
+  if (v === view && !v.startsWith('col:') && !v.startsWith('ch:') && !v.startsWith('tag:')) { $('#main').scrollTo({top: 0, behavior: 'smooth'}); return; }
   view = v; editing = false;
-  if (push) history.pushState({v}, '', v === 'home' ? location.pathname : '#' + (v.startsWith('col:') ? 'c-' + encodeURIComponent(v.slice(4)) : v.startsWith('ch:') ? 'ch-' + encodeURIComponent(v.slice(3)) : v));
+  if (push) history.pushState({v}, '', v === 'home' ? location.pathname : '#' + (v.startsWith('col:') ? 'c-' + encodeURIComponent(v.slice(4)) : v.startsWith('ch:') ? 'ch-' + encodeURIComponent(v.slice(3)) : v.startsWith('tag:') ? 't-' + encodeURIComponent(v.slice(4)) : v));
   render(false);
   if (v === 'search' && !isPhone()) setTimeout(() => $('#q')?.focus(), 60);
 }
@@ -795,7 +802,7 @@ function titleHTML(v) {
       <button class="cb${noteOpen || S.notes[v.id] ? ' on' : ''}" data-note data-l="Notes" aria-label="Notes">${noteOpen || S.notes[v.id] ? I.notef : I.note}<span class="tip">Notes</span></button></div>
     <div id="notewrap">${noteOpen ? noteHTML(v) : ''}</div>
     <div class="two"><p class="d">${esc(v.desc)}</p>
-      <div><p class="kv"><span>Made by </span><button data-ch="${esc(v.channel)}">${esc(v.channel)}</button></p><p class="kv"><span>Topics </span>${v.tags.map(t => `<button data-q="${esc(t)}">${esc(cap(t))}</button>`).join(', ')}</p>
+      <div><p class="kv"><span>Made by </span><button data-ch="${esc(v.channel)}">${esc(v.channel)}</button></p><p class="kv"><span>Topics </span>${v.tags.map(t => `<button data-tag="${esc(t)}">${esc(cap(t))}</button>`).join(', ')}</p>
       <p class="kv"><span>Collection </span><button data-col="${esc(v.row)}">${esc(v.row)}</button></p><p class="kv"><span>Watch on </span><a href="${esc(watchURL(v))}" target="_blank" rel="noopener" style="font-weight:600">${srcName(v)} ↗</a></p></div></div>
     <section class="sect"><h3>Read More</h3>${readMore(v)}</section>
     ${more.length ? `<section class="sect"><h3>More Like This</h3><div class="mlt">${more.map(o => `<button class="mc" data-id="${esc(o.id)}"><div class="th">${imgTag(o)}</div>${metaLine(o)}<div class="t">${esc(o.title)}</div><span class="c" data-ch="${esc(o.channel)}">${esc(o.channel)}</span></button>`).join('')}</div></section>` : ''}
@@ -812,6 +819,7 @@ function showTitle(id, autoplay) {
   stopPlayer(); cur = v; noteOpen = !!S.notes[id];
   $('#tp').innerHTML = titleHTML(v);
   const lay = $('#lay'); lay.classList.add('on'); lay.scrollTop = 0; document.body.classList.add('noscroll');
+  setDocTitle();
   if (noteOpen) wireNote();
   if (autoplay) play(id);
 }
@@ -819,7 +827,7 @@ function closeTitle(skipBack, skipRender) {
   if (!$('#lay').classList.contains('on')) return;
   saveNote(); stopPlayer(); $('#lay').classList.remove('on'); document.body.classList.remove('noscroll'); cur = null;
   if (!skipBack && location.hash.startsWith('#v-')) history.back();
-  if (!skipRender) render(true);
+  if (!skipRender) render(true); else setDocTitle();
 }
 function patchTitle() {
   if (!cur) return;
@@ -836,6 +844,7 @@ addEventListener('popstate', () => {
 function routeFromHash() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (h.startsWith('ch-')) return 'ch:' + h.slice(3);
+  if (h.startsWith('t-')) return 'tag:' + h.slice(2);
   if (h.startsWith('c-')) return 'col:' + h.slice(2);
   return TITLES[h] ? h : 'home';
 }
@@ -1122,6 +1131,7 @@ document.addEventListener('click', e => {
   if (d.close !== undefined) return closeTitle();
   if (d.col) { if (cur) closeTitle(true, true); return go('col:' + d.col); }
   if (d.ch) { e.stopPropagation(); if (cur) closeTitle(true, true); return go('ch:' + d.ch); }
+  if (d.tag) { e.stopPropagation(); if (cur) closeTitle(true, true); return go('tag:' + d.tag); }
   if (d.all) { if (cur) closeTitle(true, true); return go(d.all); }
   if (d.q) { if (cur) closeTitle(true, true); q = d.q; addRecent(q); if (view !== 'search') go('search'); else render(false); const i = $('#q'); if (i) i.value = q; $('#sfield')?.classList.add('has'); results(); return; }
   if (d.clearRecent !== undefined) { recent = []; try { localStorage.removeItem('sanplay.recent'); } catch (err) {} return results(); }
