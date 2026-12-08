@@ -216,6 +216,9 @@ svg{width:1em;height:1em;flex:none}
 .pill{height:36px;padding:0 16px;border-radius:999px;font-size:15px;font-weight:700;background:rgba(120,120,128,.24);color:#fff;transition:background .2s}
 .pill:hover{background:rgba(120,120,128,.36)}
 .pill.on{background:#fff;color:#000}
+.cpills{display:flex;gap:8px;flex-wrap:wrap;padding:0 var(--pad);margin:-4px 0 22px}
+.cpills .pill{flex:none;height:34px;padding:0 14px;font-size:14px;white-space:nowrap}
+@media (max-width:760px){.cpills{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:-2px 0 16px}.cpills::-webkit-scrollbar{display:none}}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,2.6vw,38px) var(--gap);padding:0 var(--pad)}
 @media (max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 10px}}
 .lst{display:grid;gap:6px;padding:0 var(--pad)}
@@ -689,9 +692,14 @@ function listPage(title, sub, items, o = {}) {
   return `<div class="page fade"><div class="ph"><h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}${acts}</div>${body}</div>`;
 }
 const emptyBox = (t, s) => `<div class="empty">${I.film}<b>${esc(t)}</b>${esc(s)}</div>`;
+let colThemes = new Set();
 function collectionsPage() {
-  const tiles = ROWS.map(tileHTML).join('');
-  return `<div class="page fade"><div class="ph"><h1>Collections</h1><p>${ROWS.length} collections across ${THEMES.length} themes.</p></div><div class="tgrid c5">${tiles}</div></div>`;
+  const active = THEMES.filter(t => !colThemes.size || colThemes.has(t.theme));
+  const cols = active.flatMap(t => t.cols.map(c => c.name));
+  const tiles = cols.map(tileHTML).join('');
+  const sub = colThemes.size ? `${cols.length} collection${cols.length === 1 ? '' : 's'}` : `${ROWS.length} collections across ${THEMES.length} themes.`;
+  const pills = `<div class="cpills"><button class="pill${!colThemes.size ? ' on' : ''}" data-cth="">All</button>${THEMES.map(t => `<button class="pill${colThemes.has(t.theme) ? ' on' : ''}" data-cth="${esc(t.theme)}">${esc(t.theme)}</button>`).join('')}</div>`;
+  return `<div class="page fade"><div class="ph"><h1>Collections</h1><p>${sub}</p></div>${pills}<div class="tgrid c5">${tiles}</div></div>`;
 }
 function aboutPage() {
   const chans = new Set(DATA.map(v => v.channel)).size, hrs = Math.round(DATA.reduce((s, v) => s + (v.mins || 0), 0) / 60);
@@ -1203,6 +1211,7 @@ document.addEventListener('click', e => {
   if (d.snote) { closeSheet(); return openTitle(d.snote); }
   if (d.fk) { F[d.fk] = d.fv; return refreshSheet(); }
   if (d.ftog) { F[d.ftog] = !F[d.ftog]; return refreshSheet(); }
+  if (d.cth !== undefined) { if (!d.cth) colThemes.clear(); else colThemes.has(d.cth) ? colThemes.delete(d.cth) : colThemes.add(d.cth); return render(true); }
   if (d.fth) { F.themes = F.themes.includes(d.fth) ? F.themes.filter(x => x !== d.fth) : [...F.themes, d.fth]; return refreshSheet(); }
   if (d.freset !== undefined) { F = F0(); return refreshSheet(); }
   if (d.id) return openTitle(d.id);
