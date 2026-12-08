@@ -494,8 +494,22 @@ button.gr:active,label.gr:active{background:#2c2c2e}
 .toast{position:fixed;left:50%;bottom:calc(30px + var(--sab));z-index:95;transform:translate(-50%,24px) scale(.96);background:rgba(245,245,247,.96);color:#000;font-size:14.5px;font-weight:700;padding:12px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.32s var(--spring);box-shadow:0 10px 30px rgba(0,0,0,.4);white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
 @media (max-width:760px){.toast{bottom:calc(86px + var(--sab))}}
+.chal{position:fixed;inset:0;z-index:90;display:none;place-items:center;padding:20px;background:rgba(0,0,0,.84);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);animation:fd .2s}
+.chal.on{display:grid}
+.cbox{width:min(660px,100%);max-height:90vh;overflow-y:auto;background:#161618;border:1px solid rgba(255,255,255,.12);border-radius:var(--r3);padding:28px;box-shadow:0 30px 90px rgba(0,0,0,.78)}
+.cbox h3{margin:0 0 8px;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.cbox .csub{margin:0 0 18px;color:var(--t3);font-size:15px;line-height:1.5}
+.cpass{font:500 14.5px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;padding:16px 18px;border-radius:14px;background:#0d0d0f;border:1px solid rgba(255,255,255,.08);color:var(--t4);user-select:none;-webkit-user-select:none;margin:0 0 14px;word-break:break-word}
+.cpass .ok{color:#fff}.cpass .bad{color:#ff453a;background:rgba(255,69,58,.2);border-radius:3px}.cpass .cur{border-bottom:2px solid #fff;color:var(--t2)}
+.cbar{height:5px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;margin:0 0 10px}
+.cbar i{display:block;height:100%;background:var(--green);transition:width .12s}
+.cmeta{display:flex;justify-content:space-between;font-size:13px;color:var(--t4);font-weight:600;margin:0 0 12px}
+.cinp{width:100%;min-height:110px;padding:14px 16px;border-radius:14px;background:#1f1f23;border:1.5px solid rgba(255,255,255,.12);color:#fff;font:500 14.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;resize:none;outline:none}
+.cinp:focus{border-color:rgba(255,255,255,.35)}.cinp.err{border-color:#ff453a}
+.cacts{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
 </style>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Settings" data-noscroll><div class="scrim" data-sclose></div><div class="pn" id="pn"></div></div>
+<div class="chal" id="chal" role="dialog" aria-modal="true" aria-label="Challenge"></div>
 <div class="toast" id="toast" role="status"></div>
 
 <nav class="tabs" id="tabs">
@@ -560,9 +574,9 @@ const I = {
 
 /* ================= state ================= */
 const KEY = 'sanplay.v1';
-const blank = () => ({v:1, watched:{}, prog:{}, list:{}, rate:{}, notes:{}, last:null, prefs:{notesInBackup:true, view:'grid'}});
+const blank = () => ({v:1, watched:{}, prog:{}, list:{}, rate:{}, notes:{}, last:null, day:{d:'', ids:[]}, prefs:{notesInBackup:true, view:'grid', onePerDay:false}});
 let S = blank();
-try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) { S = Object.assign(blank(), o); S.prefs = Object.assign(blank().prefs, o.prefs || {}); S.notes = o.notes || {}; } } catch (e) {}
+try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) { S = Object.assign(blank(), o); S.prefs = Object.assign(blank().prefs, o.prefs || {}); S.notes = o.notes || {}; S.day = o.day || {d:'', ids:[]}; } } catch (e) {}
 let homeDirty = false;
 const save = () => { homeDirty = true; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Storage is full'); } };
 const rating = id => (S.rate[id] || [0])[0];
@@ -1062,6 +1076,16 @@ function setMediaSession(v) {
 }
 function play(id) {
   if (!cur || cur.id !== id) { openTitle(id, true); return; }
+  if (S.prefs.onePerDay) {
+    const ids = todayIds();
+    if (ids.length >= 1 && !ids.includes(id)) {
+      openChallenge('Watch another video today?', 'You already watched your 1 video for today. Complete this 2–3 minute typing challenge accurately (no copy-paste) to unlock this video.', () => {
+        todayIds().push(id); save(); play(id);
+      });
+      return;
+    }
+    if (!ids.includes(id)) { ids.push(id); save(); }
+  }
   const hero = $('#hero'); if (!hero) return;
   stopPlayer();
   S.last = {id, ts: now()}; save();
@@ -1172,6 +1196,7 @@ function sheetPage(p) {
     <div class="st4"><div class="st"><b>${w.length}</b><span>Watched</span></div><div class="st"><b>${hm(mins) || '0m'}</b><span>Time watched</span></div></div>
     <div class="gp"><button class="gr" data-spush="taste"><span class="ico" style="--k:#ff375f">${I.upf}</span>Your Taste<span class="v">${taste ? '' : 'Not trained yet'}</span><span class="chv">${I.r}</span></button>
       <button class="gr" data-spush="notes"><span class="ico" style="--k:#ff9f0a">${I.note}</span>Notes<span class="v">${nn}</span><span class="chv">${I.r}</span></button>
+      <button class="gr" data-opd><span class="ico" style="--k:#bf5af2">${I.clock}</span>One Video a Day<span class="tg${S.prefs.onePerDay ? ' on' : ''}"></span></button>
       <button class="gr" data-spush="backup"><span class="ico" style="--k:#30d158">${I.share}</span>Backup<span class="chv" style="margin-left:auto">${I.r}</span></button>
       <button class="gr" data-spush="keys"><span class="ico" style="--k:#5e5ce6">${I.kb}</span>Keyboard Shortcuts<span class="chv" style="margin-left:auto">${I.r}</span></button>
       <button class="gr" data-v="about"><span class="ico" style="--k:#0a84ff">${I.info}</span>About Sanplay<span class="chv" style="margin-left:auto">${I.r}</span></button></div><p class="gf"></p>
@@ -1235,6 +1260,59 @@ function sheetPage(p) {
 function openSheet(p = 'main') { stack = [p]; const pn = $('#pn'); pn.style.transition = pn.style.transform = ''; $('#sheet .scrim').style.opacity = ''; pn.innerHTML = `<div class="pg">${sheetPage(p)}</div>`; $('#sheet').classList.add('on'); document.body.classList.add('noscroll'); }
 function refreshSheet(anim) { $('#pn').innerHTML = `<div class="pg${anim ? ' ' + anim : ''}">${sheetPage(stack[stack.length - 1])}</div>`; }
 function closeSheet() { const was = stack[0], pn = $('#pn'); pn.style.transition = pn.style.transform = ''; $('#sheet .scrim').style.opacity = ''; $('#sheet').classList.remove('on'); if (!$('#lay').classList.contains('on')) document.body.classList.remove('noscroll'); if (was === 'filters' && view === 'search') { const fb = $('#fbtn'); if (fb) fb.innerHTML = `${I.filt}<span>Filters</span>${fCount() ? `<i>${fCount()}</i>` : ''}`; results(); } else if (view !== 'search') render(true); }
+
+/* ================= one video a day & typing challenge ================= */
+const CHALLENGES = [
+  "Attention is the rarest and purest form of generosity; whenever we scatter it across twenty half-watched windows, we trade depth for the mere illusion of motion. A single carefully chosen film, absorbed without haste, lingers in memory for decades, reshaping how we notice light, architecture, cadence, and silence. Modern feeds are engineered to dissolve boundaries: one clip bleeds into the next until 90 minutes vanish without a single lasting thought. Choosing restraint is not deprivation; it is an act of authorship over your own afternoon. Pause for a breath, ask whether you genuinely want this next story right now, or whether your mind would rather walk outside, read ten quiet pages, and let today's first film settle cleanly into place.",
+  "Every craft worth admiring was built through deliberate friction: the joiner planes a cedar board by hand, the astronomer waits three clear winters for a single transit, and the historian reads forty dusty letters to verify one date. Speed flatters our impatience, yet almost nothing durable arrives in a rush. When you treat your curiosity like a quiet library instead of a slot machine, each hour regains its weight and texture. Notice how easy it is to reach for another screen the moment stillness arrives, and how strange it feels to resist that reflex for even 120 seconds. If this second video truly matters today, finish every word here with care; if not, close this window and keep the rest of your evening.",
+  "We rarely remember the seventh thing we watched on a restless Tuesday, yet we vividly recall a single documentary that changed how we saw a city, a river, or a stranger's craft. Memory requires empty margins around an experience, much like good typography needs generous whitespace to breathe. Without those quiet intervals, ideas crowd each other out before they can take root or connect with what you already know. Discipline in small habits (one essay, one walk, one conversation at a time) compounds quietly over the course of a year. Take a steady pace through these final sentences, checking each capital letter and punctuation mark, and decide deliberately whether another screen is the best use of your remaining time today.",
+  "Between stimulus and response there sits a narrow doorway; most software is carefully designed to slam that doorway shut before you notice it exists. Autoplay, endless queues, and loud thumbnails all compete to convert an intentional viewer into a passive passenger. Putting a small, stubborn obstacle in front of your own impulse restores the choice to your hands. Think of how many afternoons have slipped away into dim, forgettable noise simply because starting the next video required zero effort. By typing every character of this passage accurately: commas, semicolons, hyphens, and all, you prove that your decision is conscious rather than automatic, and you remind yourself that your attention belongs strictly to you."
+];
+const todayIds = () => { const d = stamp(); if (!S.day || S.day.d !== d) S.day = {d, ids: []}; return S.day.ids; };
+function closeChal() { const c = $('#chal'); c.classList.remove('on'); c.innerHTML = ''; }
+function openOpdWarn() {
+  const c = $('#chal');
+  c.innerHTML = `<div class="cbox"><h3>Enable One Video a Day?</h3>
+    <p class="csub">When turned on, you can watch <strong>1 video per day</strong> (you can always resume or rewatch that same video). Watching a second video on the same day, or turning this mode off, requires completing a difficult 2-3 minute typing challenge with no copy-paste.</p>
+    <div class="cacts"><button class="btn g" data-cclose>Cancel</button><button class="btn w" id="opd-go">Turn On</button></div></div>`;
+  c.classList.add('on');
+  $('#opd-go').onclick = () => { S.prefs.onePerDay = true; save(); closeChal(); refreshSheet(); toast('One Video a Day enabled'); };
+}
+function openChallenge(title, sub, onPass) {
+  const target = CHALLENGES[Math.floor(Math.random() * CHALLENGES.length)];
+  const c = $('#chal');
+  c.innerHTML = `<div class="cbox"><h3>${esc(title)}</h3><p class="csub">${esc(sub)}</p>
+    <div class="cbar"><i id="cbar" style="width:0%"></i></div>
+    <div class="cmeta"><span id="cstat">0% · ${target.length} chars left</span><span id="cerr" style="color:#ff453a"></span></div>
+    <div class="cpass" id="cpass"></div>
+    <textarea class="cinp" id="cinp" placeholder="Type the passage above exactly (no copy-paste)…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+    <div class="cacts"><button class="btn g" data-cclose>Cancel</button></div></div>`;
+  c.classList.add('on');
+  const passEl = $('#cpass'), inp = $('#cinp'), bar = $('#cbar'), stat = $('#cstat'), errEl = $('#cerr');
+  let prev = '';
+  const draw = val => {
+    let ok = 0; while (ok < val.length && ok < target.length && val[ok] === target[ok]) ok++;
+    const hasErr = val.length > ok;
+    const bad = hasErr ? target.slice(ok, Math.min(target.length, val.length)) : '';
+    const curCh = !hasErr && ok < target.length ? target[ok] : '';
+    const rest = target.slice(hasErr ? Math.min(target.length, val.length) : ok + (curCh ? 1 : 0));
+    passEl.innerHTML = `<span class="ok">${esc(target.slice(0, ok))}</span>${bad ? `<span class="bad">${esc(bad)}</span>` : ''}${curCh ? `<span class="cur">${esc(curCh)}</span>` : ''}${esc(rest)}`;
+    const pct = Math.round(ok / target.length * 100);
+    bar.style.width = pct + '%';
+    stat.textContent = `${pct}% · ${target.length - ok} chars left`;
+    errEl.textContent = hasErr ? 'Fix typo to continue' : '';
+    inp.classList.toggle('err', hasErr);
+    if (ok === target.length && val === target) { closeChal(); onPass(); }
+  };
+  draw('');
+  ['paste', 'drop', 'contextmenu'].forEach(ev => inp.addEventListener(ev, e => { e.preventDefault(); toast('No copy-paste allowed'); }));
+  inp.addEventListener('input', () => {
+    const v = inp.value;
+    if (v.length - prev.length > 2) { inp.value = prev; toast('Type it manually'); return; }
+    prev = v; draw(v);
+  });
+  setTimeout(() => inp.focus(), 50);
+}
 (() => {
   const pn = $('#pn'), scrim = $('#sheet .scrim');
   let sy = 0, dy = 0, drag = false;
@@ -1317,6 +1395,13 @@ document.addEventListener('click', e => {
   if (d.clearRecent !== undefined) { recent = []; try { localStorage.removeItem('sanplay.recent'); } catch (err) {} return results(); }
   if (d.vm) { S.prefs.view = d.vm; save(); return render(true); }
   if (d.edit !== undefined) { editing = !editing; return render(true); }
+  if (d.cclose !== undefined) return closeChal();
+  if (d.opd !== undefined) {
+    if (!S.prefs.onePerDay) return openOpdWarn();
+    return openChallenge('Turn off One Video a Day?', 'Complete this 2–3 minute typing challenge accurately (no copy-paste) to disable the daily limit.', () => {
+      S.prefs.onePerDay = false; save(); refreshSheet(); toast('One Video a Day disabled');
+    });
+  }
   if (d.tog) { S.prefs[d.tog] = !S.prefs[d.tog]; save(); return refreshSheet(); }
   if (d.snote) { closeSheet(); return openTitle(d.snote); }
   if (d.fk) { F[d.fk] = d.fv; return refreshSheet(); }
@@ -1341,7 +1426,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.target.id === 'q' && e.key === 'Enter') { addRecent(q); e.target.blur(); return; }
-  if (e.key === 'Escape') { if ($('#sheet').classList.contains('on')) return closeSheet(); if ($('#lay').classList.contains('cinema')) { $('#lay').classList.remove('cinema'); toast('Cinema mode off'); return; } if ($('#lay').classList.contains('on')) return closeTitle(); if (view === 'search') return go('home'); }
+  if (e.key === 'Escape') { if ($('#chal').classList.contains('on')) return closeChal(); if ($('#sheet').classList.contains('on')) return closeSheet(); if ($('#lay').classList.contains('cinema')) { $('#lay').classList.remove('cinema'); toast('Cinema mode off'); return; } if ($('#lay').classList.contains('on')) return closeTitle(); if (view === 'search') return go('home'); }
   const typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
   if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === '/') { e.preventDefault(); go('search'); return; }
