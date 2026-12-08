@@ -83,6 +83,7 @@ svg{width:1em;height:1em;flex:none}
   </nav>
   <div class="ptitle" id="ptitle">Home</div>
   <div class="sp"></div>
+  <button class="ib" id="rnd" aria-label="Random video" title="Random video"><svg class="ic" viewBox="0 0 24 24" style="stroke-width:2"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
   <button class="ib" data-v="search" id="sbtn" aria-label="Search"><svg class="ic" viewBox="0 0 24 24" style="stroke-width:2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg></button>
   <button class="ib" id="gear" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" style="stroke-width:1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -139,14 +140,14 @@ svg{width:1em;height:1em;flex:none}
 .row:hover .sa,.sa:focus-visible{opacity:1}
 @media (hover:none){.rh .sa{opacity:1}}
 .trk{position:relative}
-.sl{--n:4.2;display:flex;gap:var(--gap);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-padding-inline:var(--pad);padding:6px var(--pad) 10px;scrollbar-width:none;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+.sl{--n:3.2;display:flex;gap:var(--gap);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-padding-inline:var(--pad);padding:6px var(--pad) 10px;scrollbar-width:none;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
 .sl::-webkit-scrollbar{display:none}
 .sl>*{flex:0 0 calc((100vw - var(--pad) - (var(--n) - 0.2) * var(--gap)) / var(--n))}
 .sl.dragging{cursor:grabbing}.sl.dragging *{pointer-events:none}
 @media (hover:none){.sl{scroll-snap-type:x mandatory}.sl>*{scroll-snap-align:start}}
-@media (max-width:1100px){.sl{--n:3.2}}
-@media (max-width:760px){.sl{--n:2.15}.row{margin-bottom:28px}.rh{margin-bottom:10px}.rh h2{font-size:20px}}
-.sl.tl{--n:5.3}@media (max-width:1100px){.sl.tl{--n:4.2}}@media (max-width:760px){.sl.tl{--n:2.6}}
+@media (max-width:1100px){.sl{--n:2.4}}
+@media (max-width:760px){.sl{--n:1.65}.row{margin-bottom:28px}.rh{margin-bottom:10px}.rh h2{font-size:20px}}
+.sl.tl{--n:4.2}@media (max-width:1100px){.sl.tl{--n:3.2}}@media (max-width:760px){.sl.tl{--n:2.15}}
 .hdl{position:absolute;top:6px;bottom:10px;width:calc(var(--pad) - 6px);z-index:4;display:none;place-items:center;font-size:34px;color:#fff;opacity:0;transition:opacity .25s,background .25s}
 .hdl.l{left:0;background:linear-gradient(90deg,rgba(11,11,12,.9),rgba(11,11,12,0))}.hdl.r{right:0;background:linear-gradient(270deg,rgba(11,11,12,.9),rgba(11,11,12,0))}
 .hdl svg{transition:transform .25s var(--spring)}.hdl:hover svg{transform:scale(1.25)}
@@ -205,8 +206,8 @@ svg{width:1em;height:1em;flex:none}
 .pill{height:36px;padding:0 16px;border-radius:999px;font-size:15px;font-weight:700;background:rgba(120,120,128,.24);color:#fff;transition:background .2s}
 .pill:hover{background:rgba(120,120,128,.36)}
 .pill.on{background:#fff;color:#000}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(22px,2.4vw,36px) var(--gap);padding:0 var(--pad)}
-@media (max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 10px}}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,2.6vw,38px) var(--gap);padding:0 var(--pad)}
+@media (max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 10px}}
 .lst{display:grid;gap:6px;padding:0 var(--pad)}
 .lr{display:grid;grid-template-columns:clamp(160px,18vw,280px) minmax(0,1fr) auto;gap:clamp(14px,1.6vw,24px);align-items:center;padding:10px;margin:0 -10px;border-radius:var(--r2);text-align:left;transition:background .2s;position:relative}
 .lr:hover{background:rgba(255,255,255,.05)}
@@ -215,10 +216,9 @@ svg{width:1em;height:1em;flex:none}
 .lr .tx p{margin:0;font-size:14.5px;color:var(--t3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:80ch}
 .lr .go{font-size:20px;color:var(--t4)}
 @media (max-width:760px){.lr{grid-template-columns:136px minmax(0,1fr);gap:12px;padding:8px;margin:0 -8px}.lr .tx p,.lr .go{display:none}.lr .tx b{font-size:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
-.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px;padding:0 var(--pad)}
-.tgrid.c5{grid-template-columns:repeat(5,minmax(0,1fr))}
-@media (max-width:1100px){.tgrid.c5{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (max-width:900px){.tgrid.c5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;padding:0 var(--pad)}
+.tgrid.c5{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1000px){.tgrid.c5{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:760px){.tgrid,.tgrid.c5{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 .empty{margin:10vh auto;max-width:420px;text-align:center;color:var(--t3);padding:0 24px}
 .empty svg{font-size:46px;color:var(--t4);margin:0 auto 14px}
@@ -540,7 +540,9 @@ function profile() {
 }
 const touch = () => { profDirty = true; };
 const seed = (() => { const d = new Date(); return d.getFullYear() * 1000 + d.getMonth() * 40 + d.getDate(); })();
-const jit = (id, salt = 0) => { let h = 2166136261 ^ (seed + salt); for (const c of id) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 1000) / 1000; };
+const rseed = Math.floor(Math.random() * 1e9);
+const jit = (id, salt = 0, sd = seed) => { let h = 2166136261 ^ (sd + salt); for (const c of id) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 1000) / 1000; };
+const rjit = (id, salt = 0) => jit(id, salt, rseed);
 const aff = v => { let s = 0; for (const [f, k] of feats(v)) s += (P[f] || 0) * k; return s; };
 const score = (v, salt = 0) => aff(v) + jit(v.id, salt) * .9 + (v.gem ? .15 : 0) - (S.watched[v.id] ? 4 : 0);
 const match = v => taste ? Math.max(52, Math.min(99, Math.round(74 + 25 * Math.tanh(aff(v) / 2.5)))) : 0;
@@ -610,8 +612,8 @@ function home() {
   out += row('Continue Watching', cont, {prog: true});
   out += row(taste ? 'Top Picks for You' : 'Start Here', recs.filter(v => v !== h).slice(0, 20));
   out += row(taste ? 'Top 10 for You Today' : 'Top 10 Today', ranked(fresh, 3).filter(v => v !== h).slice(0, 10), {ten: true});
-  const colOrder = ROWS.map((r, i) => [r, (P['r:' + r] || 0) + jit(r, 9) * .6 - i * .001]).sort((a, b) => b[1] - a[1]).map(x => x[0]).filter(r => colVids(r).length >= 3);
-  const tilesA = colOrder.slice(0, 14), tilesB = ROWS.filter(r => colVids(r).length >= 3).sort((a, b) => jit(a, 4) - jit(b, 4)).slice(0, 14);
+  const colOrder = ROWS.map(r => [r, (P['r:' + r] || 0) * .35 + rjit(r, 9) * 3]).sort((a, b) => b[1] - a[1]).map(x => x[0]).filter(r => colVids(r).length >= 3);
+  const tilesA = colOrder.slice(0, 14), tilesB = ROWS.filter(r => colVids(r).length >= 3).sort((a, b) => rjit(a, 4) - rjit(b, 4)).slice(0, 14);
   out += row('Explore Collections', tilesA, {tiles: true, all: 'collections'});
   const liked = Object.entries(S.rate).filter(([id, [r]]) => r > 0 && BY.has(id)).sort((a, b) => b[1][1] - a[1][1]).slice(0, 2);
   for (const [id] of liked) out += row('Because You Liked ' + BY.get(id).title, similar(BY.get(id)));
@@ -621,7 +623,7 @@ function home() {
   colOrder.forEach((r, i) => {
     out += row(r, ranked(colVids(r)).slice(0, 24), {all: 'col:' + r});
     if (i === 6) out += row(taste ? 'Collections You Might Love' : 'Wander Somewhere New', tilesB, {tiles: true, all: 'collections'});
-    if (i === 16) out += row('Themes to Get Lost In', THEMES.map(t => t.cols[Math.floor(jit(t.theme, 2) * t.cols.length)].name).filter(r => colVids(r).length), {tiles: true, all: 'collections'});
+    if (i === 16) out += row('Themes to Get Lost In', THEMES.map(t => t.cols[Math.floor(rjit(t.theme, 2) * t.cols.length)].name).filter(r => colVids(r).length), {tiles: true, all: 'collections'});
   });
   return out + '</div>';
 }
@@ -788,7 +790,12 @@ let cur = null, ytp = null, tick = null, ytReady = null, noteOpen = false;
 const KIND = {wiki: ['w', 'W', '#fff'], article: ['', I.doc, '#2f6fd6'], book: ['', I.book, '#b9772a'], site: ['', I.globe, '#2b8a5a'], channel: ['', I.yt, '#e0242a']};
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
 function readMore(v) {
-  const links = (v.links || []).filter(l => /^https:\/\//.test(l.u)).slice(0, 6);
+  const links = (v.links || []).filter(l => /^https:\/\//.test(l.u)).slice(0, 5);
+  for (const tag of v.tags || []) {
+    if (links.length >= 5) break;
+    const u = `https://en.wikipedia.org/wiki/${encodeURIComponent(cap(tag).replace(/\s+/g, '_'))}`;
+    if (!links.some(l => l.u === u)) links.push({t: cap(tag), u, k: 'wiki'});
+  }
   links.push({t: `More from ${v.channel}`, u: v.src && v.src !== 'yt' ? watchURL(v) : `https://www.youtube.com/results?search_query=${encodeURIComponent(v.channel)}`, k: 'channel'});
   return `<div class="rm">${links.map(l => { const k = KIND[l.k] || KIND[host(l.u).includes('wikipedia') ? 'wiki' : 'site'], isW = host(l.u).includes('wikipedia');
     return `<a class="rl" href="${esc(l.u)}" target="_blank" rel="noopener"><span class="ik${isW ? ' w' : ''}" style="--k:${isW ? '#fff' : k[2]}">${isW ? 'W' : k[1]}</span><span class="tx"><b>${esc(l.t)}</b><small>${isW ? 'Wikipedia' : esc(host(l.u))}</small></span><span class="go">${I.ext}</span></a>`; }).join('')}</div>`;
@@ -1136,6 +1143,7 @@ document.addEventListener('click', e => {
   if (d.freset !== undefined) { F = F0(); return refreshSheet(); }
   if (d.id) return openTitle(d.id);
   if (t.classList.contains('hdl')) return glide(t.parentElement.querySelector('.sl'), t.classList.contains('l') ? -1 : 1);
+  if (t.id === 'rnd') { const pool = vis().filter(v => !S.watched[v.id] && v !== cur), arr = pool.length ? pool : vis().filter(v => v !== cur); if (arr.length) openTitle(arr[Math.floor(Math.random() * arr.length)].id); return; }
   if (t.id === 'hback') return history.back();
   if (t.id === 'hfwd') return history.forward();
   if (t.id === 'gear') return openSheet('main');
@@ -1184,7 +1192,7 @@ let wasPhone = isPhone();
 addEventListener('resize', () => { if (isPhone() !== wasPhone) { wasPhone = isPhone(); render(true); } });
 
 /* ================= boot ================= */
-fetch('data.json?v=' + 1796715775).then(r => r.json()).then(d => {
+fetch('data.json?v=' + 1796715776).then(r => r.json()).then(d => {
   THEMES = d.themes; DATA = d.videos;
   for (const v of DATA) { BY.set(v.id, v); v.tags = v.tags || []; if (!BY_ROW.has(v.row)) BY_ROW.set(v.row, []); BY_ROW.get(v.row).push(v); }
   for (const t of THEMES) for (const c of t.cols) { COLS.set(c.name, c); ROWS.push(c.name); }
