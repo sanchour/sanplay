@@ -313,8 +313,10 @@ mark{background:none;color:#fff;font-weight:900;text-decoration:underline;text-d
 .hero>img{width:100%;height:100%;object-fit:cover}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(21,21,23,.6) 70%,var(--bg2)),linear-gradient(80deg,rgba(0,0,0,.55),transparent 60%);pointer-events:none}
 .hero.playing::after,.hero.playing .ov{display:none}
-.hero .ov{position:absolute;z-index:2;left:clamp(20px,4vw,48px);right:clamp(20px,4vw,48px);bottom:clamp(20px,3vw,36px)}
-.hero h2{font-size:clamp(26px,3.3vw,46px);font-weight:900;letter-spacing:-.03em;line-height:1.02;margin:0;max-width:85%;text-shadow:0 2px 20px rgba(0,0,0,.6);text-wrap:balance}
+.hero .ov{position:absolute;z-index:2;left:clamp(20px,4vw,48px);right:clamp(20px,4vw,48px);bottom:clamp(14px,2vw,22px);display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.hero h2{font-size:clamp(26px,3.3vw,46px);font-weight:900;letter-spacing:-.03em;line-height:1.02;margin:0;max-width:78%;text-shadow:0 2px 20px rgba(0,0,0,.6);text-wrap:balance}
+.hmeta{display:inline-flex;align-items:center;gap:9px;flex-shrink:0;white-space:nowrap;font-size:clamp(16px,1.35vw,20px);font-weight:700;letter-spacing:-.01em;color:rgba(255,255,255,.9);text-shadow:0 2px 14px rgba(0,0,0,.75);padding-bottom:3px}
+.hmeta i{font-style:normal;opacity:.45}
 .hero .tap{position:absolute;inset:0;z-index:1;display:grid;place-items:center}
 .hero .tap span{width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.18);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:grid;place-items:center;font-size:30px;transition:transform .25s var(--spring),background .2s;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
 .hero .tap:hover span{transform:scale(1.08);background:rgba(255,255,255,.28)}
@@ -323,18 +325,28 @@ mark{background:none;color:#fff;font-weight:900;text-decoration:underline;text-d
 .player iframe,.player>div{position:absolute;inset:0;width:100%;height:100%;border:0}
 .fb{position:absolute;inset:0;z-index:5;display:grid;place-items:center;text-align:center;padding:24px;background:rgba(0,0,0,.85)}
 .fb p{margin:0 0 16px;color:var(--t2);max-width:36ch}
-.tb{padding:clamp(16px,2vw,24px) clamp(20px,4vw,48px) 44px}
+.tb{padding:clamp(10px,1.2vw,14px) clamp(20px,4vw,48px) 44px}
 .mh{display:none}
 .mt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:15px;color:var(--t3);font-weight:600}
+.tb>.mt{margin-bottom:8px}
+@media (min-width:761px){.tb>.mt .ym{display:none}}
 .mt .m{color:var(--green);font-weight:800}
 .badge{border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:0 6px;font-size:12px;font-weight:800;color:var(--t2)}
-.acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0 22px}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0 22px}
 .cb{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:rgba(120,120,128,.24);transition:background .2s,transform .2s var(--spring)}
 .cb:hover{background:rgba(120,120,128,.38)}.cb:active{transform:scale(.9)}
 .cb.on{background:#fff;color:#000}
 .cb .dot{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--blue)}
 .cb .tip{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(4px);background:#f2f2f2;color:#000;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:8px;white-space:nowrap;opacity:0;pointer-events:none;transition:.2s var(--ease)}
 @media (hover:hover){.cb:hover .tip{opacity:1;transform:translateX(-50%)}}
+.rwrap{position:relative;display:inline-flex}
+.rpop{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%) translateY(6px) scale(.94);display:flex;gap:6px;padding:6px;border-radius:999px;background:rgba(32,32,36,.97);border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 36px rgba(0,0,0,.65);opacity:0;pointer-events:none;transition:opacity .18s var(--ease),transform .2s var(--spring);z-index:20}
+.rwrap.open .rpop{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0) scale(1)}
+.rwrap.open>.cb .tip{display:none}
+.rpop .cb{width:42px;height:42px;font-size:19px;background:rgba(120,120,128,.22);color:#fff;min-width:0;display:grid;place-items:center}
+.rpop .cb::after{display:none!important}
+.rpop .cb.on{background:#fff;color:#000}
+.rpop .cb.on svg{color:#000}
 .two{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:36px}
 .d{font-size:19px;line-height:1.55;margin:0;color:#f2f2f2}
 .kv{font-size:15.5px;line-height:1.5;margin:0 0 10px;color:var(--t2)}
@@ -493,6 +505,9 @@ const I = {
   check:'<svg class="ic" viewBox="0 0 24 24" style="stroke-width:2.6"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   up:'<svg class="ic" viewBox="0 0 24 24"><path d="M7 21H4.5a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1H7m0 10V11m0 10h9.6a2 2 0 0 0 2-1.6l1.3-7A2 2 0 0 0 18 10h-4.5V5.6A2.6 2.6 0 0 0 10.9 3L7 11"/></svg>',
   upf:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 11H7v10H4.5a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM9 21h7.6a2 2 0 0 0 2-1.6l1.3-7A2 2 0 0 0 18 10h-4.5V5.6A2.6 2.6 0 0 0 10.9 3L9 10.2z"/></svg>',
+  up2:'<svg class="ic" viewBox="0 0 24 24" style="stroke-width:1.8"><path d="M5 20H3.2a.8.8 0 0 1-.8-.8v-6.4a.8.8 0 0 1 .8-.8H5m0 8v-8m0 8h6.4a1.5 1.5 0 0 0 1.5-1.2l.9-5A1.5 1.5 0 0 0 12.3 12H9.2V8.7A1.9 1.9 0 0 0 7.4 6.8L5 12"/><path d="M13 18h5.2a1.5 1.5 0 0 0 1.5-1.2l.9-5A1.5 1.5 0 0 0 19.1 10H16V6.7A1.9 1.9 0 0 0 14.2 4.8L12 9.5"/></svg>',
+  up2f:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 12.5h2.2V20H3a.8.8 0 0 1-.8-.8v-5.9a.8.8 0 0 1 .8-.8zM6.8 20h5.6a1.5 1.5 0 0 0 1.5-1.2l.9-5A1.5 1.5 0 0 0 13.3 12h-3.1V8.6A1.9 1.9 0 0 0 8.4 6.7L6.8 11.6z"/><path d="M14.5 17.5h4.2a1.5 1.5 0 0 0 1.5-1.2l.9-5A1.5 1.5 0 0 0 19.6 9.5h-3.1V6.1a1.9 1.9 0 0 0-1.8-1.9L13 9.2l1.2 1.2a2.5 2.5 0 0 1 1.6 2.8z" opacity=".82"/></svg>',
+  heart:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.7-9.2-9C1.5 8.1 3.7 4.5 7.4 4.5c2.1 0 3.7 1.1 4.6 2.6.9-1.5 2.5-2.6 4.6-2.6 3.7 0 5.9 3.6 4.6 7-1.7 4.3-9.2 9-9.2 9z"/></svg>',
   down:'<svg class="ic" viewBox="0 0 24 24"><path d="M17 3h2.5a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H17m0-10v10m0-10H7.4a2 2 0 0 0-2 1.6l-1.3 7A2 2 0 0 0 6 14h4.5v4.4a2.6 2.6 0 0 0 2.6 2.6L17 13"/></svg>',
   downf:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.5 13H17V3h2.5a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1zM15 3H7.4a2 2 0 0 0-2 1.6l-1.3 7A2 2 0 0 0 6 14h4.5v4.4a2.6 2.6 0 0 0 2.6 2.6l1.9-7.2z"/></svg>',
   seen:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m8 12.3 2.8 2.8L16.2 9.6"/></svg>',
@@ -524,7 +539,6 @@ const KEY = 'sanplay.v1';
 const blank = () => ({v:1, watched:{}, prog:{}, list:{}, rate:{}, notes:{}, last:null, prefs:{notesInBackup:true, view:'grid'}});
 let S = blank();
 try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) { S = Object.assign(blank(), o); S.prefs = Object.assign(blank().prefs, o.prefs || {}); S.notes = o.notes || {}; } } catch (e) {}
-for (const id in S.rate) if (S.rate[id][0] === 2) S.rate[id][0] = 1;
 let homeDirty = false;
 const save = () => { homeDirty = true; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Storage is full'); } };
 const rating = id => (S.rate[id] || [0])[0];
@@ -552,7 +566,7 @@ let P = {}, taste = false, profDirty = true, coverCache = new Map();
 function profile() {
   if (!profDirty) return; profDirty = false; P = {}; coverCache.clear();
   const add = (v, w) => { if (v) for (const [f, k] of feats(v)) P[f] = (P[f] || 0) + w * k; };
-  for (const [id, [r]] of Object.entries(S.rate)) add(BY.get(id), r > 0 ? 2 : -2.4);
+  for (const [id, [r]] of Object.entries(S.rate)) add(BY.get(id), r === 2 ? 3.5 : r > 0 ? 2 : -2.4);
   for (const id in S.watched) if (!S.rate[id]) add(BY.get(id), .5);
   for (const id in S.list) add(BY.get(id), .7);
   taste = Object.keys(P).length > 0;
@@ -633,7 +647,7 @@ function wireRows() {
     rest.forEach(s => rowIO.observe(s));
   } else rest.forEach(hydrateRow);
 }
-const metaLine = v => { const m = match(v); return `<div class="mt">${m ? `<span class="m">${m}% Match</span>` : ''}${v.year ? `<span>${esc(v.year)}</span>` : ''}${v.mins ? `<span>${dur(v.mins)}</span>` : ''}${v.lang && v.lang !== 'en' ? `<span class="badge">${esc(v.lang.toUpperCase())}</span>` : ''}</div>`; };
+const metaLine = v => { const m = match(v); return `<div class="mt">${m ? `<span class="m">${m}% Match</span>` : ''}${v.year ? `<span class="ym">${esc(v.year)}</span>` : ''}${v.mins ? `<span class="ym">${dur(v.mins)}</span>` : ''}${v.lang && v.lang !== 'en' ? `<span class="badge ym">${esc(v.lang.toUpperCase())}</span>` : ''}</div>`; };
 
 /* ================= views ================= */
 let view = 'home', editing = false, q = '';
@@ -863,14 +877,19 @@ function titleHTML(v) {
   profile();
   const r = rating(v.id), resume = S.prog[v.id] && !S.watched[v.id], c = COLS.get(v.row);
   const more = similar(v, 9);
+  const hmeta = `${v.year ? `<span>${esc(v.year)}</span>` : ''}${v.year && v.mins ? '<i>·</i>' : ''}${v.mins ? `<span>${dur(v.mins)}</span>` : ''}${v.lang && v.lang !== 'en' ? `<span class="badge">${esc(v.lang.toUpperCase())}</span>` : ''}`;
   return `<button class="x" data-close aria-label="Close">${I.x}</button><div class="tbar"><button data-close>${I.l}Back</button><span class="tt">${esc(v.title)}</span><button data-share aria-label="Share">${I.share}</button></div>
-  <div class="hero" id="hero">${imgTag(v, true)}<button class="tap" data-play="${esc(v.id)}" aria-label="Play"><span>${I.play}</span></button><div class="ov"><h2>${esc(v.title)}</h2></div></div>
+  <div class="hero" id="hero">${imgTag(v, true)}<button class="tap" data-play="${esc(v.id)}" aria-label="Play"><span>${I.play}</span></button><div class="ov"><h2>${esc(v.title)}</h2>${hmeta ? `<div class="hmeta">${hmeta}</div>` : ''}</div></div>
   <div class="tb"><h2 class="mh">${esc(v.title)}</h2>${metaLine(v)}
     <div class="mb"><button class="btn w" data-play="${esc(v.id)}">${I.play}${resume ? 'Resume' : 'Play'}</button></div>
     <div class="acts"><button class="btn w play" data-play="${esc(v.id)}">${I.play}${resume ? 'Resume' : 'Play'}</button>
       <button class="cb${S.list[v.id] ? ' on' : ''}" data-ls="${esc(v.id)}" data-l="My List" aria-label="My List">${S.list[v.id] ? I.bmf : I.bm}<span class="tip">${S.list[v.id] ? 'Remove from My List' : 'Add to My List'}</span></button>
-      <button class="cb${r === 1 ? ' on' : ''}" data-r="1" data-l="Like" aria-label="I like this">${r === 1 ? I.upf : I.up}<span class="tip">I like this</span></button>
-      <button class="cb${r === -1 ? ' on' : ''}" data-r="-1" data-l="Not for me" aria-label="Not for me">${r === -1 ? I.downf : I.down}<span class="tip">Not for me</span></button>
+      <div class="rwrap" id="rwrap"><button class="cb${r ? ' on' : ''}" data-rtog data-l="${r === 2 ? 'Loved' : r === 1 ? 'Liked' : r === -1 ? 'Disliked' : 'Rate'}" aria-label="Rate">${r === 2 ? I.up2f : r === 1 ? I.upf : r === -1 ? I.downf : I.heart}<span class="tip">${r === 2 ? 'Loved' : r === 1 ? 'Liked' : r === -1 ? 'Not for me' : 'Rate'}</span></button>
+        <div class="rpop" role="menu">
+          <button class="cb${r === -1 ? ' on' : ''}" data-r="-1" aria-label="Not for me">${r === -1 ? I.downf : I.down}<span class="tip">Not for me</span></button>
+          <button class="cb${r === 1 ? ' on' : ''}" data-r="1" aria-label="Like it">${r === 1 ? I.upf : I.up}<span class="tip">Like it</span></button>
+          <button class="cb${r === 2 ? ' on' : ''}" data-r="2" aria-label="Love it">${r === 2 ? I.up2f : I.up2}<span class="tip">Love it</span></button>
+        </div></div>
       <button class="cb${S.watched[v.id] ? ' on' : ''}" data-wt="${esc(v.id)}" data-l="Watched" aria-label="Watched">${S.watched[v.id] ? I.seenf : I.seen}<span class="tip">${S.watched[v.id] ? 'Mark as unwatched' : 'Mark as watched'}</span></button>
       <button class="cb${noteOpen || S.notes[v.id] ? ' on' : ''}" data-note data-l="Notes" aria-label="Notes">${noteOpen || S.notes[v.id] ? I.notef : I.note}<span class="tip">Notes</span></button></div>
     <div id="notewrap">${noteOpen ? noteHTML(v) : ''}</div>
@@ -1061,10 +1080,11 @@ function finish(id) { if (!S.watched[id]) { S.watched[id] = now(); toast('Added 
 
 /* ---------- actions ---------- */
 function setRate(id, r) {
+  $('#rwrap')?.classList.remove('open');
   if (rating(id) === r) { delete S.rate[id]; toast('Rating removed'); }
-  else { S.rate[id] = [r, now()]; toast(r === -1 ? 'Got it — less like this from now on' : 'Liked — more like this coming up'); }
+  else { S.rate[id] = [r, now()]; toast(r === -1 ? 'Got it — less like this from now on' : r === 2 ? 'Loved — lots more like this coming up' : 'Liked — more like this coming up'); }
   save(); touch(); patchTitle();
-  if (r === -1 && rating(id) === -1) setTimeout(() => closeTitle(), 500);
+  if (r === -1 && rating(id) === -1) setTimeout(() => closeTitle(), 450);
 }
 function toggleList(id) { if (S.list[id]) { delete S.list[id]; toast('Removed from My List'); } else { S.list[id] = now(); toast('Added to My List'); } save(); touch(); cur ? patchTitle() : render(true); }
 function toggleSeen(id) { if (S.watched[id]) delete S.watched[id]; else { S.watched[id] = now(); delete S.prog[id]; } save(); touch(); cur ? patchTitle() : render(true); }
@@ -1150,7 +1170,7 @@ function merge(inc) {
   if (!inc || typeof inc !== 'object' || inc.v !== 1) throw new Error('bad');
   for (const k of ['watched', 'list']) for (const [id, t] of Object.entries(inc[k] || {})) if (typeof t === 'number') S[k][id] = Math.max(S[k][id] || 0, t);
   for (const [id, p] of Object.entries(inc.prog || {})) if (p && (!S.prog[id] || (p.ts || 0) > (S.prog[id].ts || 0))) S.prog[id] = p;
-  for (const [id, r] of Object.entries(inc.rate || {})) if (Array.isArray(r) && (!S.rate[id] || r[1] > S.rate[id][1])) S.rate[id] = r[0] === 2 ? [1, r[1]] : r;
+  for (const [id, r] of Object.entries(inc.rate || {})) if (Array.isArray(r) && (!S.rate[id] || r[1] > S.rate[id][1])) S.rate[id] = r;
   for (const [id, n] of Object.entries(inc.notes || {})) if (n && n.h && (!S.notes[id] || n.ts > S.notes[id].ts)) S.notes[id] = {h: n.h, ts: n.ts};
   if (inc.last && (!S.last || inc.last.ts > S.last.ts)) S.last = inc.last;
   save(); touch(); refreshSheet(); toast('Backup imported');
@@ -1182,8 +1202,10 @@ function exportNotesMd() {
 
 /* ================= events ================= */
 document.addEventListener('click', e => {
+  if (!e.target.closest('#rwrap')) $('#rwrap')?.classList.remove('open');
   const t = e.target.closest('[data-cw],[data-rm],[data-ch],[data-play],button,a,[data-id],[data-sclose],label'); if (!t) { if (e.target.id === 'lay') closeTitle(); return; }
   const d = t.dataset;
+  if (d.rtog !== undefined) { e.stopPropagation(); $('#rwrap')?.classList.toggle('open'); return; }
   if (d.cw) { e.stopPropagation(); delete S.prog[d.cw]; if (S.last && S.last.id === d.cw) S.last = null; save(); render(true); toast('Removed from Continue Watching'); return; }
   if (d.rm) { e.stopPropagation(); if (view === 'list') delete S.list[d.rm]; else { delete S.watched[d.rm]; } save(); touch(); render(true); toast('Removed'); return; }
   if (editing && d.id && !cur && (view === 'list' || view === 'watched')) return;
