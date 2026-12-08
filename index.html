@@ -219,6 +219,8 @@ svg{width:1em;height:1em;flex:none}
 .empty{margin:10vh auto;max-width:420px;text-align:center;color:var(--t3);padding:0 24px}
 .empty svg{font-size:46px;color:var(--t4);margin:0 auto 14px}
 .empty b{display:block;color:#fff;font-size:21px;margin-bottom:6px}
+.wgrp{font-size:13.5px;font-weight:700;color:var(--t4);text-transform:uppercase;letter-spacing:.04em;padding:0 var(--pad);margin:28px 0 12px}
+.wgrp:first-of-type{margin-top:4px}
 </style>
 
 <main id="main"></main>
@@ -279,8 +281,9 @@ mark{background:none;color:#fff;font-weight:900;text-decoration:underline;text-d
 
 <style>
 /* ---------- title page ---------- */
-.lay{position:fixed;inset:0;z-index:60;display:none;overflow-y:auto;overscroll-behavior:none;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.lay{position:fixed;inset:0;z-index:60;display:none;overflow-y:auto;overscroll-behavior:none;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .4s var(--ease)}
 .lay.on{display:block}
+.lay.dim{background:rgba(0,0,0,.96)}
 .tp{position:relative;width:min(1100px,94vw);margin:70px auto 60px;background:var(--bg2);border-radius:var(--r3);box-shadow:0 30px 80px rgba(0,0,0,.6);animation:tpIn .4s var(--ease)}
 @keyframes tpIn{from{opacity:0;transform:translateY(30px) scale(.97)}}
 .tp .x{position:absolute;top:-54px;right:0;z-index:6;width:42px;height:42px;border-radius:50%;background:rgba(60,60,64,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:grid;place-items:center;font-size:20px;transition:background .2s,transform .2s var(--spring)}
@@ -628,9 +631,10 @@ function home() {
 function listPage(title, sub, items, o = {}) {
   const mode = S.prefs.view === 'list' ? 'list' : 'grid';
   const tog = `<div class="seg" role="tablist"><button class="${mode === 'grid' ? 'on' : ''}" data-vm="grid" aria-label="Grid">${I.grid}Grid</button><button class="${mode === 'list' ? 'on' : ''}" data-vm="list" aria-label="List">${I.list}List</button></div>`;
-  const body = !items.length ? o.empty : mode === 'list'
-    ? `<div class="lst${editing && o.edit ? ' editing' : ''}">${items.map(v => `<button class="lr cd" data-id="${esc(v.id)}">${editing && o.edit ? `<span class="xm" data-rm="${esc(v.id)}" role="button" aria-label="Remove">${I.minus}</span>` : ''}<div class="th">${imgTag(v)}${v.mins ? `<span class="du">${dur(v.mins)}</span>` : ''}</div><div class="tx"><b>${esc(v.title)}</b><div class="m">${esc(v.channel)}${v.year ? ' · ' + esc(v.year) : ''}${v.lang && v.lang !== 'en' ? ' · ' + esc(LANG[v.lang] || v.lang) : ''}</div><p>${esc(v.desc)}</p></div><span class="go">${I.r}</span></button>`).join('')}</div>`
-    : `<div class="grid${editing && o.edit ? ' editing' : ''}">${items.map(v => card(v, {ch: true, edit: editing && o.edit})).join('')}</div>`;
+  const renderItems = arr => mode === 'list'
+    ? `<div class="lst${editing && o.edit ? ' editing' : ''}">${arr.map(v => `<button class="lr cd" data-id="${esc(v.id)}">${editing && o.edit ? `<span class="xm" data-rm="${esc(v.id)}" role="button" aria-label="Remove">${I.minus}</span>` : ''}<div class="th">${imgTag(v)}${v.mins ? `<span class="du">${dur(v.mins)}</span>` : ''}</div><div class="tx"><b>${esc(v.title)}</b><div class="m">${esc(v.channel)}${v.year ? ' · ' + esc(v.year) : ''}${v.lang && v.lang !== 'en' ? ' · ' + esc(LANG[v.lang] || v.lang) : ''}</div><p>${esc(v.desc)}</p></div><span class="go">${I.r}</span></button>`).join('')}</div>`
+    : `<div class="grid${editing && o.edit ? ' editing' : ''}">${arr.map(v => card(v, {ch: true, edit: editing && o.edit})).join('')}</div>`;
+  const body = !items.length ? o.empty : o.groups ? o.groups.filter(([, arr]) => arr.length).map(([lbl, arr]) => `<h2 class="wgrp">${esc(lbl)}</h2>${renderItems(arr)}`).join('') : renderItems(items);
   const acts = items.length ? `<div class="ph-acts">${o.edit ? `<button class="pill${editing ? ' on' : ''}" data-edit>${editing ? 'Done' : 'Edit'}</button>` : ''}${tog}</div>` : '';
   return `<div class="page fade"><div class="ph"><h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}${acts}</div>${body}</div>`;
 }
@@ -715,7 +719,12 @@ function render(keep) {
   else if (view === 'about') m.innerHTML = aboutPage();
   else if (view === 'search') { m.innerHTML = searchPage(); results(); }
   else if (view === 'list') m.innerHTML = listPage('My List', '', Object.keys(S.list).filter(id => BY.has(id)).sort((a, b) => S.list[b] - S.list[a]).map(id => BY.get(id)), {edit: true, empty: emptyBox('Your list is empty', 'Tap + on any video to save it for later.')});
-  else if (view === 'watched') m.innerHTML = listPage('Watched', '', Object.keys(S.watched).filter(id => BY.has(id)).sort((a, b) => S.watched[b] - S.watched[a]).map(id => BY.get(id)), {edit: true, empty: emptyBox('Nothing watched yet', 'Videos you finish show up here automatically.')});
+  else if (view === 'watched') {
+    const items = Object.keys(S.watched).filter(id => BY.has(id)).sort((a, b) => S.watched[b] - S.watched[a]).map(id => BY.get(id));
+    const t0 = now(), d7 = 7 * 864e5, d30 = 30 * 864e5;
+    const groups = [['This Week', items.filter(v => t0 - S.watched[v.id] < d7)], ['This Month', items.filter(v => { const a = t0 - S.watched[v.id]; return a >= d7 && a < d30; })], ['Earlier', items.filter(v => t0 - S.watched[v.id] >= d30)]];
+    m.innerHTML = listPage('Watched', '', items, {edit: true, groups, empty: emptyBox('Nothing watched yet', 'Videos you finish show up here automatically.')});
+  }
   else if (view.startsWith('col:')) { profile(); const r = view.slice(4), c = COLS.get(r); m.innerHTML = listPage(r, c ? c.blurb : '', ranked(colVids(r)), {empty: ''}); }
   else if (view.startsWith('ch:')) { const ch = view.slice(3), items = DATA.filter(v => v.channel === ch && !hidden(v.id)).sort((a, b) => (+b.year || 0) - (+a.year || 0)), mins = items.reduce((s, v) => s + (v.mins || 0), 0); m.innerHTML = listPage(ch, `${items.length} video${items.length === 1 ? '' : 's'}${mins ? ' · ' + hm(mins) : ''}`, items, {empty: emptyBox('No videos found', '')}); }
   const nv = view.startsWith('col:') ? 'collections' : view;
@@ -915,14 +924,27 @@ function loadYT() {
   ytReady = new Promise((res, rej) => { if (window.YT && YT.Player) return res(); window.onYouTubeIframeAPIReady = res; const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = rej; document.head.appendChild(s); setTimeout(rej, 8000); });
   return ytReady;
 }
+function setMediaSession(v) {
+  if (!('mediaSession' in navigator)) return;
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({title: v.title, artist: v.channel, album: v.row, artwork: [{src: thumbURL(v, true)}, {src: thumbURL(v)}]});
+    navigator.mediaSession.playbackState = 'playing';
+    const act = (a, fn) => { try { navigator.mediaSession.setActionHandler(a, fn); } catch (e) {} };
+    act('play', () => ytp?.playVideo?.());
+    act('pause', () => ytp?.pauseVideo?.());
+    act('seekbackward', d => ytp?.seekTo && ytp.seekTo(Math.max(0, (ytp.getCurrentTime() || 0) - (d?.seekOffset || 10)), true));
+    act('seekforward', d => ytp?.seekTo && ytp.seekTo((ytp.getCurrentTime() || 0) + (d?.seekOffset || 10), true));
+  } catch (e) {}
+}
 function play(id) {
   if (!cur || cur.id !== id) { openTitle(id, true); return; }
   const hero = $('#hero'); if (!hero) return;
   S.last = {id, ts: now()}; save();
-  hero.classList.add('playing'); $('#hero .player')?.remove();
+  hero.classList.add('playing'); $('#lay').classList.add('dim'); $('#hero .player')?.remove();
   hero.insertAdjacentHTML('beforeend', '<div class="player"><div id="yt"></div></div>');
   $('#lay').scrollTo({top: 0, behavior: 'smooth'});
   const v = cur;
+  setMediaSession(v);
   if (v.src && v.src !== 'yt') {
     const u = v.embed + (v.embed.includes('?') ? '&' : '?') + (v.src === 'vimeo' ? 'autoplay=1&dnt=1' : 'autoplay=1');
     $('#hero .player').innerHTML = `<iframe src="${esc(u)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
@@ -935,12 +957,21 @@ function play(id) {
     if (!cur || cur.id !== id || !$('#yt')) return;
     ytp = new YT.Player('yt', {host: 'https://www.youtube-nocookie.com', videoId: id,
       playerVars: {autoplay: 1, rel: 0, playsinline: 1, modestbranding: 1, start, origin: location.origin},
-      events: {onStateChange: e => { if (e.data === 0) finish(id); }, onError: () => fallback(id, 'This video can’t be played here. The creator may have turned off embedding.')}});
+      events: {onStateChange: e => {
+        $('#lay').classList.toggle('dim', e.data === 1 || e.data === 3);
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = e.data === 1 ? 'playing' : 'paused';
+        if (e.data === 0) finish(id);
+      }, onError: () => fallback(id, 'This video can’t be played here. The creator may have turned off embedding.')}});
     tick = setInterval(saveProg, 5000);
   }).catch(() => { const p = $('#hero .player'); if (p) p.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1&start=${start}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; });
 }
 function fallback(id, msg) { const p = $('#hero .player'); if (!p || p.querySelector('.fb')) return; p.insertAdjacentHTML('beforeend', `<div class="fb"><div><p>${esc(msg)}</p><a class="btn w" href="${esc(watchURL(BY.get(id)))}" target="_blank" rel="noopener">${I.yt}Watch on ${srcName(BY.get(id))}</a></div></div>`); }
-function stopPlayer() { clearInterval(tick); tick = null; if (ytp) { try { saveProg(); ytp.destroy(); } catch (e) {} } ytp = null; }
+function stopPlayer() {
+  clearInterval(tick); tick = null;
+  $('#lay').classList.remove('dim');
+  if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; } catch (e) {} }
+  if (ytp) { try { saveProg(); ytp.destroy(); } catch (e) {} } ytp = null;
+}
 function saveProg() {
   if (!ytp || !ytp.getCurrentTime || !cur) return;
   const t = ytp.getCurrentTime() || 0, d = ytp.getDuration() || 0;
@@ -1013,9 +1044,29 @@ function sheetPage(p) {
   }
   return '';
 }
-function openSheet(p = 'main') { stack = [p]; $('#pn').innerHTML = `<div class="pg">${sheetPage(p)}</div>`; $('#sheet').classList.add('on'); document.body.classList.add('noscroll'); }
+function openSheet(p = 'main') { stack = [p]; const pn = $('#pn'); pn.style.transition = pn.style.transform = ''; $('#sheet .scrim').style.opacity = ''; pn.innerHTML = `<div class="pg">${sheetPage(p)}</div>`; $('#sheet').classList.add('on'); document.body.classList.add('noscroll'); }
 function refreshSheet(anim) { $('#pn').innerHTML = `<div class="pg${anim ? ' ' + anim : ''}">${sheetPage(stack[stack.length - 1])}</div>`; }
-function closeSheet() { const was = stack[0]; $('#sheet').classList.remove('on'); if (!$('#lay').classList.contains('on')) document.body.classList.remove('noscroll'); if (was === 'filters' && view === 'search') { const fb = $('#fbtn'); if (fb) fb.innerHTML = `${I.filt}<span>Filters</span>${fCount() ? `<i>${fCount()}</i>` : ''}`; results(); } else if (view !== 'search') render(true); }
+function closeSheet() { const was = stack[0], pn = $('#pn'); pn.style.transition = pn.style.transform = ''; $('#sheet .scrim').style.opacity = ''; $('#sheet').classList.remove('on'); if (!$('#lay').classList.contains('on')) document.body.classList.remove('noscroll'); if (was === 'filters' && view === 'search') { const fb = $('#fbtn'); if (fb) fb.innerHTML = `${I.filt}<span>Filters</span>${fCount() ? `<i>${fCount()}</i>` : ''}`; results(); } else if (view !== 'search') render(true); }
+(() => {
+  const pn = $('#pn'), scrim = $('#sheet .scrim');
+  let sy = 0, dy = 0, drag = false;
+  pn.addEventListener('touchstart', e => {
+    if (!isPhone() || e.touches.length !== 1) return;
+    const pg = pn.querySelector('.pg');
+    if (e.target.closest('.grab,.sh') || (pg && pg.scrollTop <= 0)) { sy = e.touches[0].clientY; dy = 0; drag = true; }
+  }, {passive: true});
+  pn.addEventListener('touchmove', e => {
+    if (!drag) return;
+    dy = e.touches[0].clientY - sy;
+    if (dy > 0) { e.preventDefault(); pn.style.transition = 'none'; pn.style.transform = `translateY(${dy}px)`; scrim.style.opacity = Math.max(0, 1 - dy / 320); }
+    else drag = false;
+  }, {passive: false});
+  pn.addEventListener('touchend', () => {
+    if (!drag) return; drag = false;
+    if (dy > 90) { pn.style.transition = 'transform .22s var(--ease)'; pn.style.transform = 'translateY(100%)'; scrim.style.opacity = '0'; setTimeout(closeSheet, 200); }
+    else { pn.style.transition = 'transform .25s var(--ease)'; pn.style.transform = ''; scrim.style.opacity = ''; }
+  }, {passive: true});
+})();
 function merge(inc) {
   if (!inc || typeof inc !== 'object' || inc.v !== 1) throw new Error('bad');
   for (const k of ['watched', 'list']) for (const [id, t] of Object.entries(inc[k] || {})) if (typeof t === 'number') S[k][id] = Math.max(S[k][id] || 0, t);
