@@ -107,6 +107,9 @@ svg{width:1em;height:1em;flex:none}
 .bb .in{position:absolute;z-index:2;left:var(--pad);bottom:max(8.5vw,92px);width:min(44vw,660px)}
 .bb h1{font-size:clamp(36px,4.2vw,72px);font-weight:900;line-height:.98;letter-spacing:-.035em;margin:0 0 16px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8),0 6px 28px rgba(0,0,0,.65);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
 .bb p{font-size:clamp(15px,1.15vw,19px);line-height:1.45;margin:0 0 22px;color:rgba(255,255,255,.94);text-shadow:0 1px 3px rgba(0,0,0,.85),0 2px 14px rgba(0,0,0,.7);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bb .hmore{display:inline-block;margin:-14px 0 18px;font-size:14px;font-weight:700;color:rgba(255,255,255,.82);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.35);text-shadow:0 1px 6px rgba(0,0,0,.8);transition:color .15s}
+.bb .hmore:hover{color:#fff;text-decoration-color:#fff}
+.bb .hmore[hidden]{display:none}
 .bb .prog{display:flex;align-items:center;gap:12px;margin:0 0 18px;font-size:14px;color:var(--t2);text-shadow:0 1px 6px rgba(0,0,0,.8)}
 .bb .prog i{width:180px;height:4px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}.bb .prog i b{display:block;height:100%;background:var(--red)}
 .cw-h{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:var(--t3);background:rgba(255,255,255,.12);transition:background .2s,color .2s}
@@ -729,7 +732,7 @@ function home() {
     const p = S.prog[h.id], pct = mode === 'cont' && p && p.d ? Math.round(p.t / p.d * 100) : 0, left = mode === 'cont' && p && p.d ? Math.max(1, Math.round((p.d - p.t) / 60)) : 0;
     out += `<section class="bb">${imgTag(h, true, 'art', true)}<img class="blur" alt="" loading="lazy" src="${esc(thumbURL(h))}">
     <div class="card0">${imgTag(h, true, 'art2', true)}<div class="in"><h1>${esc(h.title)}</h1>
-    <div class="tgl">${esc(h.channel)} · ${h.tags.slice(0, 2).map(t => esc(cap(t))).join(' · ')}</div><p>${esc(h.desc)}</p>
+    <div class="tgl">${esc(h.channel)} · ${h.tags.slice(0, 2).map(t => esc(cap(t))).join(' · ')}</div><p id="hdesc">${esc(h.desc)}</p><button class="hmore" id="hmore" data-desc="${esc(h.id)}" hidden>See more</button>
     ${pct ? `<div class="prog"><i><b style="width:${pct}%"></b></i>${left} min left<button class="cw-h" data-cw="${esc(h.id)}" aria-label="Remove from Continue Watching">${I.x}</button></div>` : ''}
     <div class="bbtns"><button class="btn w" data-play="${esc(h.id)}">${I.play}${pct ? 'Resume' : 'Play'}</button><button class="btn g" data-id="${esc(h.id)}">${I.info}${isPhone() ? 'Details' : 'More Info'}</button><div class="rndwrap" id="rndwrap"><button class="btn g icb" id="rnd" aria-label="Random video (hold for options)" title="Random video (hold for options)">${I.rnd}</button><div class="rndpop" role="menu"><button data-rroll="short">Under 15m</button><button data-rroll="long">Deep Dive (45m+)</button><button data-rroll="gem">Hidden Gem</button><button data-rroll="lang">Non-English</button><button data-rroll="col">Unvisited Collection</button></div></div></div></div></div></section>`;
   }
@@ -847,7 +850,7 @@ const TITLES = {home:'Home', collections:'Collections', list:'My List', watched:
 function render(keep) {
   const m = $('#main'), y = scrollY;
   if (view !== 'list' && view !== 'watched') editing = false;
-  if (view === 'home') m.innerHTML = home();
+  if (view === 'home') { m.innerHTML = home(); requestAnimationFrame(() => { const p = $('#hdesc'), b = $('#hmore'); if (p && b && p.scrollHeight > p.clientHeight + 2) b.hidden = false; }); }
   else if (view === 'collections') m.innerHTML = collectionsPage();
   else if (view === 'about') m.innerHTML = aboutPage();
   else if (view === 'search') { m.innerHTML = searchPage(); results(); }
@@ -1259,10 +1262,12 @@ function stopPlayer() {
   clearInterval(altTick); altTick = null;
   if (vimeoMsg) { removeEventListener('message', vimeoMsg); vimeoMsg = null; }
   if (ytMsg) { removeEventListener('message', ytMsg); ytMsg = null; }
+  if (ytp) { try { if ($('#hero')?.classList.contains('playing')) saveProg(); ytp.pauseVideo?.(); ytp.destroy(); } catch (e) {} } ytp = null;
   ytId = null; ytHeard = false; ytWantPlay = false;
+  $('#hero .player')?.remove();
+  $('#hero')?.classList.remove('playing');
   $('#lay').classList.remove('dim');
   if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; } catch (e) {} }
-  if (ytp) { try { if ($('#hero')?.classList.contains('playing')) saveProg(); ytp.destroy(); } catch (e) {} } ytp = null;
 }
 function saveProg() {
   if (!ytp || !ytp.getCurrentTime || !cur) return;
@@ -1350,6 +1355,16 @@ const CHALLENGES = [
 ];
 const todayIds = () => { const d = stamp(); if (!S.day || S.day.d !== d) S.day = {d, ids: []}; return S.day.ids; };
 function closeChal() { const c = $('#chal'); c.classList.remove('on'); c.innerHTML = ''; }
+function openDescModal(id) {
+  const v = BY.get(id); if (!v) return;
+  const c = $('#chal');
+  const meta = [v.channel, v.year, v.mins ? dur(v.mins) : ''].filter(Boolean).map(esc).join(' · ');
+  c.innerHTML = `<div class="cbox"><h3>${esc(v.title)}</h3>
+    <p class="csub" style="margin-bottom:14px;font-weight:600;color:var(--t4)">${meta}</p>
+    <p style="margin:0;font-size:17px;line-height:1.6;color:#f2f2f2">${esc(v.desc)}</p>
+    <div class="cacts"><button class="btn g" data-cclose>Close</button><button class="btn w" data-descplay="${esc(v.id)}">${I.play}Play</button></div></div>`;
+  c.classList.add('on');
+}
 function openOpdWarn() {
   const c = $('#chal');
   c.innerHTML = `<div class="cbox"><h3>Enable One Video a Day?</h3>
@@ -1477,8 +1492,10 @@ document.addEventListener('click', e => {
   if (!e.target.closest('#rwrap')) $('#rwrap')?.classList.remove('open');
   if (!e.target.closest('#lwrap')) $('#lwrap')?.classList.remove('open');
   if (!e.target.closest('#rndwrap')) $('#rndwrap')?.classList.remove('open');
-  const t = e.target.closest('[data-cw],[data-rm],[data-ch],[data-play],button,a,[data-id],[data-sclose],label'); if (!t) { if (e.target.id === 'lay') closeTitle(); return; }
+  const t = e.target.closest('[data-cw],[data-rm],[data-ch],[data-play],button,a,[data-id],[data-sclose],label'); if (!t) { if (e.target.id === 'lay') closeTitle(); if (e.target.id === 'chal' && !$('#cinp')) closeChal(); return; }
   const d = t.dataset;
+  if (d.desc) return openDescModal(d.desc);
+  if (d.descplay) { closeChal(); return play(d.descplay); }
   if (d.ltog !== undefined) { e.stopPropagation(); $('#rwrap')?.classList.remove('open'); $('#lwrap')?.classList.toggle('open'); return; }
   if (d.rtog !== undefined) { e.stopPropagation(); $('#lwrap')?.classList.remove('open'); $('#rwrap')?.classList.toggle('open'); return; }
   if (d.cw) { e.stopPropagation(); delete S.prog[d.cw]; if (S.last && S.last.id === d.cw) S.last = null; save(); render(true); toast('Removed from Continue Watching'); return; }
