@@ -64,7 +64,7 @@ svg{width:1em;height:1em;flex:none}
   :root{--hh:54px;--pad:16px;--gap:10px}
   .nav{display:none}
   .ptitle{display:block}
-  .tabs{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;inset:auto 0 0;z-index:40;padding:7px 0 calc(5px + var(--sab));background:rgba(12,12,14,.78);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border-top:.5px solid rgba(255,255,255,.1)}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;inset:auto 0 0;z-index:40;padding:7px 0 calc(5px + var(--sab));background:rgba(12,12,14,.78);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border-top:.5px solid rgba(255,255,255,.1)}
   .tabs button{display:grid;justify-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--t4)}
   .tabs svg{font-size:25px}
   .tabs button.on{color:#fff}
@@ -79,7 +79,7 @@ svg{width:1em;height:1em;flex:none}
     <button class="ib" id="hfwd" aria-label="Forward" disabled><svg class="ic" viewBox="0 0 24 24" style="stroke-width:2.3"><path d="m9 5 7 7-7 7"/></svg></button>
   </div>
   <nav class="nav" id="nav">
-    <button data-v="home" class="on">Home</button><button data-v="collections">Collections</button><button data-v="list">My List</button><button data-v="about">About</button>
+    <button data-v="home" class="on">Home</button><button data-v="collections">Collections</button><button data-v="list">My List</button><button data-v="watched">Watched</button><button data-v="about">About</button>
   </nav>
   <div class="ptitle" id="ptitle">Home</div>
   <div class="sp"></div>
@@ -225,9 +225,6 @@ svg{width:1em;height:1em;flex:none}
 .empty b{display:block;color:#fff;font-size:21px;margin-bottom:6px}
 .wgrp{font-size:13.5px;font-weight:700;color:var(--t4);text-transform:uppercase;letter-spacing:.04em;padding:0 var(--pad);margin:28px 0 12px}
 .wgrp:first-of-type{margin-top:4px}
-.ph-sub{margin:48px 0 14px}
-.ph-sub h2{font-size:clamp(26px,2.4vw,38px);font-weight:900;letter-spacing:-.025em;line-height:1.05;margin:0}
-.subempty{padding:0 var(--pad);margin:0;color:var(--t4);font-size:15.5px}
 </style>
 
 <main id="main"></main>
@@ -455,6 +452,7 @@ button.gr:active,label.gr:active{background:#2c2c2e}
   <button data-v="home" class="on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2 2.8 10.6a1 1 0 0 0 1.3 1.6L5 11.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-8.5l.9.7a1 1 0 0 0 1.3-1.6z"/></svg>Home</button>
   <button data-v="collections"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2.2"/><rect x="13" y="3" width="8" height="8" rx="2.2"/><rect x="3" y="13" width="8" height="8" rx="2.2"/><rect x="13" y="13" width="8" height="8" rx="2.2"/></svg>Collections</button>
   <button data-v="list"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 2.5h11a1.5 1.5 0 0 1 1.5 1.5v17a.6.6 0 0 1-1 .5L12 17l-6 4.5a.6.6 0 0 1-1-.5V4a1.5 1.5 0 0 1 1.5-1.5z"/></svg>My List</button>
+  <button data-v="watched"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.7 7.7-5.5 5.5a1 1 0 0 1-1.4 0l-2.5-2.5a1 1 0 1 1 1.4-1.4l1.8 1.8 4.8-4.8a1 1 0 1 1 1.4 1.4z"/></svg>Watched</button>
 </nav>
 
 <script>
@@ -561,7 +559,7 @@ const colVids = r => (BY_ROW.get(r) || []).filter(v => !hidden(v.id));
 function card(v, o = {}) {
   const p = S.prog[v.id], w = S.watched[v.id], pct = p && p.d ? Math.min(100, Math.round(p.t / p.d * 100)) : 0;
   const bd = [w && !o.prog ? '<span class="w">WATCHED</span>' : '', v.lang && v.lang !== 'en' ? `<span>${esc(v.lang.toUpperCase())}</span>` : '', S.notes[v.id] ? '<span>NOTE</span>' : ''].join('');
-  return `<button class="cd" data-id="${esc(v.id)}" aria-label="${esc(v.title)}">${o.edit ? `<span class="xm" data-${o.rmk || 'rm'}="${esc(v.id)}" role="button" aria-label="Remove">${I.minus}</span>` : ''}<div class="th">${imgTag(v)}${bd ? `<div class="bd">${bd}</div>` : ''}${o.prog ? `<span class="cw-x" data-cw="${esc(v.id)}" role="button" aria-label="Dismiss">${I.x}</span><div class="pb"><i style="width:${Math.max(4, pct)}%"></i></div>` : v.mins ? `<span class="du">${dur(v.mins)}</span>` : ''}</div>
+  return `<button class="cd" data-id="${esc(v.id)}" aria-label="${esc(v.title)}">${o.edit ? `<span class="xm" data-rm="${esc(v.id)}" role="button" aria-label="Remove">${I.minus}</span>` : ''}<div class="th">${imgTag(v)}${bd ? `<div class="bd">${bd}</div>` : ''}${o.prog ? `<span class="cw-x" data-cw="${esc(v.id)}" role="button" aria-label="Dismiss">${I.x}</span><div class="pb"><i style="width:${Math.max(4, pct)}%"></i></div>` : v.mins ? `<span class="du">${dur(v.mins)}</span>` : ''}</div>
     <div class="t">${esc(v.title)}</div>${o.ch ? `<span class="c" data-ch="${esc(v.channel)}">${esc(v.channel)}</span>` : ''}</button>`;
 }
 const tileHTML = r => { const vs = colVids(r); if (!vs.length) return ''; const top = ranked(vs, 5)[0]; return `<button class="tile" data-col="${esc(r)}" style="--tint:${tint(r)}">${imgTag(top)}<b>${esc(r)}</b><small>${vs.length} videos</small></button>`; };
@@ -627,30 +625,15 @@ function home() {
   });
   return out + '</div>';
 }
-function renderListItems(arr, o = {}) {
-  const mode = S.prefs.view === 'list' ? 'list' : 'grid', rmk = o.rmk || 'rm';
-  return mode === 'list'
-    ? `<div class="lst${editing && o.edit ? ' editing' : ''}">${arr.map(v => `<button class="lr cd" data-id="${esc(v.id)}">${editing && o.edit ? `<span class="xm" data-${rmk}="${esc(v.id)}" role="button" aria-label="Remove">${I.minus}</span>` : ''}<div class="th">${imgTag(v)}${v.mins ? `<span class="du">${dur(v.mins)}</span>` : ''}</div><div class="tx"><b>${esc(v.title)}</b><div class="m">${esc(v.channel)}${v.year ? ' · ' + esc(v.year) : ''}${v.lang && v.lang !== 'en' ? ' · ' + esc(LANG[v.lang] || v.lang) : ''}</div><p>${esc(v.desc)}</p></div><span class="go">${I.r}</span></button>`).join('')}</div>`
-    : `<div class="grid${editing && o.edit ? ' editing' : ''}">${arr.map(v => card(v, {ch: true, edit: editing && o.edit, rmk})).join('')}</div>`;
-}
 function listPage(title, sub, items, o = {}) {
   const mode = S.prefs.view === 'list' ? 'list' : 'grid';
   const tog = `<div class="seg" role="tablist"><button class="${mode === 'grid' ? 'on' : ''}" data-vm="grid" aria-label="Grid">${I.grid}Grid</button><button class="${mode === 'list' ? 'on' : ''}" data-vm="list" aria-label="List">${I.list}List</button></div>`;
-  const body = !items.length ? o.empty : o.groups ? o.groups.filter(([, arr]) => arr.length).map(([lbl, arr]) => `<h2 class="wgrp">${esc(lbl)}</h2>${renderListItems(arr, o)}`).join('') : renderListItems(items, o);
+  const renderItems = arr => mode === 'list'
+    ? `<div class="lst${editing && o.edit ? ' editing' : ''}">${arr.map(v => `<button class="lr cd" data-id="${esc(v.id)}">${editing && o.edit ? `<span class="xm" data-rm="${esc(v.id)}" role="button" aria-label="Remove">${I.minus}</span>` : ''}<div class="th">${imgTag(v)}${v.mins ? `<span class="du">${dur(v.mins)}</span>` : ''}</div><div class="tx"><b>${esc(v.title)}</b><div class="m">${esc(v.channel)}${v.year ? ' · ' + esc(v.year) : ''}${v.lang && v.lang !== 'en' ? ' · ' + esc(LANG[v.lang] || v.lang) : ''}</div><p>${esc(v.desc)}</p></div><span class="go">${I.r}</span></button>`).join('')}</div>`
+    : `<div class="grid${editing && o.edit ? ' editing' : ''}">${arr.map(v => card(v, {ch: true, edit: editing && o.edit})).join('')}</div>`;
+  const body = !items.length ? o.empty : o.groups ? o.groups.filter(([, arr]) => arr.length).map(([lbl, arr]) => `<h2 class="wgrp">${esc(lbl)}</h2>${renderItems(arr)}`).join('') : renderItems(items);
   const acts = items.length ? `<div class="ph-acts">${o.edit ? `<button class="pill${editing ? ' on' : ''}" data-edit>${editing ? 'Done' : 'Edit'}</button>` : ''}${tog}</div>` : '';
   return `<div class="page fade"><div class="ph"><h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}${acts}</div>${body}</div>`;
-}
-function myListPage() {
-  const saved = Object.keys(S.list).filter(id => BY.has(id)).sort((a, b) => S.list[b] - S.list[a]).map(id => BY.get(id));
-  const watched = Object.keys(S.watched).filter(id => BY.has(id)).sort((a, b) => S.watched[b] - S.watched[a]).map(id => BY.get(id));
-  const mode = S.prefs.view === 'list' ? 'list' : 'grid', hasAny = saved.length || watched.length;
-  const tog = `<div class="seg" role="tablist"><button class="${mode === 'grid' ? 'on' : ''}" data-vm="grid" aria-label="Grid">${I.grid}Grid</button><button class="${mode === 'list' ? 'on' : ''}" data-vm="list" aria-label="List">${I.list}List</button></div>`;
-  const acts = hasAny ? `<div class="ph-acts"><button class="pill${editing ? ' on' : ''}" data-edit>${editing ? 'Done' : 'Edit'}</button>${tog}</div>` : '';
-  const savedBody = saved.length ? renderListItems(saved, {edit: true, rmk: 'rm'}) : '<p class="subempty">Nothing saved yet — bookmark any video to add it here.</p>';
-  const t0 = now(), d7 = 7 * 864e5, d30 = 30 * 864e5;
-  const groups = [['This Week', watched.filter(v => t0 - S.watched[v.id] < d7)], ['This Month', watched.filter(v => { const a = t0 - S.watched[v.id]; return a >= d7 && a < d30; })], ['Earlier', watched.filter(v => t0 - S.watched[v.id] >= d30)]];
-  const watchedBody = watched.length ? groups.filter(([, arr]) => arr.length).map(([lbl, arr]) => `<h3 class="wgrp">${esc(lbl)}</h3>${renderListItems(arr, {edit: true, rmk: 'rmw'})}`).join('') : '<p class="subempty">Nothing watched yet — videos you finish show up here automatically.</p>';
-  return `<div class="page fade"><div class="ph"><h1>My List</h1>${acts}</div>${savedBody}<div class="ph ph-sub"><h2>Watched</h2></div>${watchedBody}</div>`;
 }
 const emptyBox = (t, s) => `<div class="empty">${I.film}<b>${esc(t)}</b>${esc(s)}</div>`;
 function collectionsPage() {
@@ -733,7 +716,13 @@ function render(keep) {
   else if (view === 'collections') m.innerHTML = collectionsPage();
   else if (view === 'about') m.innerHTML = aboutPage();
   else if (view === 'search') { m.innerHTML = searchPage(); results(); }
-  else if (view === 'list' || view === 'watched') m.innerHTML = myListPage();
+  else if (view === 'list') m.innerHTML = listPage('My List', '', Object.keys(S.list).filter(id => BY.has(id)).sort((a, b) => S.list[b] - S.list[a]).map(id => BY.get(id)), {edit: true, empty: emptyBox('Your list is empty', 'Tap + on any video to save it for later.')});
+  else if (view === 'watched') {
+    const items = Object.keys(S.watched).filter(id => BY.has(id)).sort((a, b) => S.watched[b] - S.watched[a]).map(id => BY.get(id));
+    const t0 = now(), d7 = 7 * 864e5, d30 = 30 * 864e5;
+    const groups = [['This Week', items.filter(v => t0 - S.watched[v.id] < d7)], ['This Month', items.filter(v => { const a = t0 - S.watched[v.id]; return a >= d7 && a < d30; })], ['Earlier', items.filter(v => t0 - S.watched[v.id] >= d30)]];
+    m.innerHTML = listPage('Watched', '', items, {edit: true, groups, empty: emptyBox('Nothing watched yet', 'Videos you finish show up here automatically.')});
+  }
   else if (view.startsWith('col:')) { profile(); const r = view.slice(4), c = COLS.get(r); m.innerHTML = listPage(r, c ? c.blurb : '', ranked(colVids(r)), {empty: ''}); }
   else if (view.startsWith('ch:')) { const ch = view.slice(3), items = DATA.filter(v => v.channel === ch && !hidden(v.id)).sort((a, b) => (+b.year || 0) - (+a.year || 0)), mins = items.reduce((s, v) => s + (v.mins || 0), 0); m.innerHTML = listPage(ch, `${items.length} video${items.length === 1 ? '' : 's'}${mins ? ' · ' + hm(mins) : ''}`, items, {empty: emptyBox('No videos found', '')}); }
   else if (view.startsWith('tag:')) { profile(); const tag = view.slice(4), items = ranked(vis().filter(v => v.tags.includes(tag))), mins = items.reduce((s, v) => s + (v.mins || 0), 0); m.innerHTML = listPage(cap(tag), `${items.length} video${items.length === 1 ? '' : 's'}${mins ? ' · ' + hm(mins) : ''}`, items, {empty: emptyBox('No videos found', '')}); }
@@ -863,7 +852,6 @@ addEventListener('popstate', e => {
 });
 function routeFromHash() {
   const h = decodeURIComponent(location.hash.slice(1));
-  if (h === 'watched') return 'list';
   if (h.startsWith('ch-')) return 'ch:' + h.slice(3);
   if (h.startsWith('t-')) return 'tag:' + h.slice(2);
   if (h.startsWith('c-')) return 'col:' + h.slice(2);
@@ -1116,11 +1104,10 @@ function exportNotesMd() {
 
 /* ================= events ================= */
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-cw],[data-rm],[data-rmw],[data-ch],[data-play],button,a,[data-id],[data-sclose],label'); if (!t) { if (e.target.id === 'lay') closeTitle(); return; }
+  const t = e.target.closest('[data-cw],[data-rm],[data-ch],[data-play],button,a,[data-id],[data-sclose],label'); if (!t) { if (e.target.id === 'lay') closeTitle(); return; }
   const d = t.dataset;
   if (d.cw) { e.stopPropagation(); delete S.prog[d.cw]; if (S.last && S.last.id === d.cw) S.last = null; save(); render(true); toast('Removed from Continue Watching'); return; }
-  if (d.rm) { e.stopPropagation(); delete S.list[d.rm]; save(); touch(); render(true); toast('Removed from My List'); return; }
-  if (d.rmw) { e.stopPropagation(); delete S.watched[d.rmw]; save(); touch(); render(true); toast('Removed from Watched'); return; }
+  if (d.rm) { e.stopPropagation(); if (view === 'list') delete S.list[d.rm]; else { delete S.watched[d.rm]; } save(); touch(); render(true); toast('Removed'); return; }
   if (editing && d.id && !cur && (view === 'list' || view === 'watched')) return;
   if (d.sclose !== undefined) return closeSheet();
   if (d.sback !== undefined) { stack.pop(); return refreshSheet('pop'); }
