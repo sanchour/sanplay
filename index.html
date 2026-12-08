@@ -838,12 +838,9 @@ function routeFromHash() {
 /* ---------- notes ---------- */
 function noteHTML(v) {
   const n = S.notes[v.id];
-  return `<div class="note" id="note"><div class="ntb" role="toolbar" aria-label="Formatting">
-    <button data-cmd="bold" title="Bold (⌘B)">${I.b}</button><button data-cmd="italic" title="Italic (⌘I)">${I.i}</button><button data-cmd="underline" title="Underline (⌘U)">${I.u}</button><button data-cmd="h3" title="Heading">${I.h}</button><span class="sep"></span>
-    <button data-cmd="insertUnorderedList" title="Bullets">${I.ul}</button><button data-cmd="insertOrderedList" title="Numbered list">${I.ol}</button><button data-cmd="todo" title="Checklist">${I.todo}</button>
-    <button class="cp" data-copynote>${I.copy}Copy</button></div>
+  return `<div class="note" id="note">
     <div class="ned" id="ned" contenteditable="true" spellcheck="true" data-ph="Jot down a thought, a quote, a question…">${n ? clean(n.h) : ''}</div>
-    <div class="nft"><span id="nstat">${n ? 'Saved ' + new Date(n.ts).toLocaleDateString() : 'Notes save automatically'}</span><span>⌘B · ⌘I · “- ” for bullets · “[] ” for a checklist</span></div></div>`;
+    <div class="nft"><span id="nstat">${n ? 'Saved ' + new Date(n.ts).toLocaleDateString() : 'Notes save automatically'}</span></div></div>`;
 }
 const OK = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'UL', 'OL', 'LI', 'DIV', 'P', 'BR', 'H3']);
 function clean(html) {
