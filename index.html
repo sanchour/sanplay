@@ -189,11 +189,11 @@ svg{width:1em;height:1em;flex:none}
 @media (hover:none){.cw-x{opacity:1}}
 
 /* top 10 */
-.t10{display:flex;align-items:flex-end}
-.t10 .num{flex:0 0 34%;font-size:clamp(90px,10vw,190px);line-height:.76;font-weight:900;letter-spacing:-.08em;color:var(--bg);-webkit-text-stroke:3px #5a5a5e;text-align:right;margin-right:-.04em;user-select:none}
-.t10 .cd{flex:1}
+.t10{display:flex;align-items:flex-end;gap:6px}
+.t10 .num{flex:0 0 auto;min-width:.95ch;font-size:clamp(64px,6.4vw,116px);line-height:.8;font-weight:900;letter-spacing:-.05em;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,rgba(255,255,255,.46) 0%,rgba(255,255,255,.12) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-align:right;padding-bottom:2px;user-select:none}
+.t10 .cd{flex:1;min-width:0}
 .t10 .cd .t{display:none}
-.sl.ten{--n:3.4}@media (max-width:1100px){.sl.ten{--n:2.6}}@media (max-width:760px){.sl.ten{--n:1.6}.t10 .num{font-size:96px}}
+.sl.ten{--n:3.2}@media (max-width:1100px){.sl.ten{--n:2.4}}@media (max-width:760px){.sl.ten{--n:1.65}.t10{gap:4px}.t10 .num{font-size:62px}}
 
 /* collection tiles */
 .tile{position:relative;display:block;width:100%;aspect-ratio:16/10;border-radius:var(--r2);overflow:hidden;text-align:left;transition:transform .32s cubic-bezier(.22,1,.36,1),box-shadow .32s cubic-bezier(.22,1,.36,1)}
