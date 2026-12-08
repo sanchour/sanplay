@@ -172,7 +172,9 @@ svg{width:1em;height:1em;flex:none}
 
 .cd{display:flex;flex-direction:column;align-items:stretch;text-align:left;width:100%;position:relative;contain:layout style}
 .th{position:relative;width:100%;aspect-ratio:16/9;flex:none;border-radius:var(--r2);overflow:hidden;background:linear-gradient(135deg,#1c1c1e 0%,#242428 100%)}
+.th::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);pointer-events:none;z-index:2}
 .th img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .22s ease}
+.th img.ia{transform:scale(1.18)}
 .th img.ok,.tile img.ok{opacity:1}
 @media (hover:hover){.cd:hover .th{transform:scale(1.04);box-shadow:0 14px 34px rgba(0,0,0,.48)}}
 .cd .th,.mc .th{transition:transform .32s cubic-bezier(.22,1,.36,1),box-shadow .32s cubic-bezier(.22,1,.36,1)}
@@ -605,7 +607,8 @@ const ytThumb = (id, q) => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/${q
 const thumbURL = (v, big) => v.src && v.src !== 'yt' ? (v.thumb || '') : ytThumb(v.id, big ? 'maxresdefault' : 'hqdefault');
 const imgTag = (v, big, cls = '', eager = false) => {
   const src = thumbURL(v, big), fb = (!v.src || v.src === 'yt') && big ? ` onerror="this.onerror=null;this.src='${ytThumb(v.id, 'hqdefault')}'"` : ` onerror="this.style.opacity=0"`;
-  return `<img${cls ? ` class="${cls}"` : ''} loading="${eager ? 'eager" fetchpriority="high' : 'lazy'}" decoding="async" alt="" src="${esc(src)}" onload="this.classList.add('ok')"${fb}>`;
+  const c = [cls, !big && v.src === 'archive' ? 'ia' : ''].filter(Boolean).join(' ');
+  return `<img${c ? ` class="${c}"` : ''} loading="${eager ? 'eager" fetchpriority="high' : 'lazy'}" decoding="async" alt="" src="${esc(src)}" onload="this.classList.add('ok')"${fb}>`;
 };
 const watchURL = v => v.src === 'vimeo' ? `https://vimeo.com/${v.id.slice(3)}` : v.src === 'archive' ? `https://archive.org/details/${v.id.slice(3)}` : v.src === 'ted' ? `https://www.ted.com/talks/${v.id.slice(4)}` : v.src === 'nfb' ? `https://www.nfb.ca/film/${v.id.slice(4)}/` : `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
 const srcName = v => ({vimeo:'Vimeo', archive:'Internet Archive', ted:'TED', nfb:'NFB'})[v.src] || 'YouTube';
@@ -730,8 +733,9 @@ function home() {
   out += '<div class="rows">';
   const cont = Object.entries(S.prog).filter(([id, p]) => BY.has(id) && !S.watched[id] && p.t > 20 && id !== h?.id).sort((a, b) => b[1].ts - a[1].ts).map(([id]) => BY.get(id));
   out += row('Continue Watching', cont, {prog: true});
-  out += row(taste ? 'Top Picks for You' : 'Start Here', recs.filter(v => v !== h).slice(0, 20));
-  out += row(taste ? 'Top 10 for You Today' : 'Top 10 Today', ranked(fresh, 3).filter(v => v !== h).slice(0, 10), {ten: true});
+  const uniqCh = (arr, n) => { const seen = new Set(), out = []; for (const v of arr) { if (seen.has(v.channel)) continue; seen.add(v.channel); out.push(v); if (out.length >= n) break; } return out; };
+  out += row(taste ? 'Top Picks for You' : 'Start Here', uniqCh(recs.filter(v => v !== h), 20));
+  out += row(taste ? 'Top 10 for You Today' : 'Top 10 Today', uniqCh(ranked(fresh, 3).filter(v => v !== h), 10), {ten: true});
   const colOrder = ROWS.filter(r => colVids(r).length >= 3).map(r => [r, (P['r:' + r] || 0) * .25 + rjit(r, 9) * 4]).sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 40);
   const tilesA = colOrder.slice(0, 14), tilesB = ROWS.filter(r => colVids(r).length >= 3).sort((a, b) => rjit(a, 4) - rjit(b, 4)).slice(0, 14);
   out += row('Explore Collections', tilesA, {tiles: true, all: 'collections'});
