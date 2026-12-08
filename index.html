@@ -91,7 +91,6 @@ svg{width:1em;height:1em;flex:none}
   </nav>
   <div class="ptitle" id="ptitle">Home</div>
   <div class="sp"></div>
-  <button class="ib" id="rnd" aria-label="Random video" title="Random video" style="font-size:19px"><svg class="ic" viewBox="0 0 24 24" style="stroke-width:2.1"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
   <button class="ib" data-v="search" id="sbtn" aria-label="Search"><svg class="ic" viewBox="0 0 24 24" style="stroke-width:2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg></button>
   <button class="ib" id="gear" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" style="stroke-width:1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -115,6 +114,7 @@ svg{width:1em;height:1em;flex:none}
 .btn svg{font-size:1.3em}
 .btn.w{background:#fff;color:#000}.btn.w:hover{background:rgba(255,255,255,.82)}
 .btn.g{background:rgba(120,120,128,.42);color:#fff;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}.btn.g:hover{background:rgba(120,120,128,.3)}
+.btn.icb{width:48px;padding:0;flex:none}.btn.icb svg{font-size:20px}
 .bb .tgl{display:none}
 .bb .card0>.art2,.bb>img.blur{display:none}
 @media (max-width:760px){
@@ -131,8 +131,9 @@ svg{width:1em;height:1em;flex:none}
   .bb .tgl{display:block;font-size:13px;color:var(--t2);margin:0 0 14px}
   .bb p{display:none}
   .bb .prog{justify-content:center;margin-bottom:12px}.bb .prog i{width:110px}
-  .bbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .bbtns{display:grid;grid-template-columns:1fr 1fr 44px;gap:8px}
   .btn{height:44px;font-size:16px;padding:0 12px}
+  .btn.icb{width:44px;padding:0}
 }
 </style>
 
@@ -533,7 +534,8 @@ const I = {
   filt:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
   srch:'<svg class="ic" viewBox="0 0 24 24" style="stroke-width:2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>',
   clock:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-  share:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12m0-12 4 4m-4-4-4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>'
+  share:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12m0-12 4 4m-4-4-4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
+  rnd:'<svg class="ic" viewBox="0 0 24 24" style="stroke-width:2.1"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>'
 };
 
 /* ================= state ================= */
@@ -675,7 +677,7 @@ function home() {
     <div class="card0">${imgTag(h, true, 'art2', true)}<div class="in"><h1>${esc(h.title)}</h1>
     <div class="tgl">${esc(h.channel)} · ${h.tags.slice(0, 2).map(t => esc(cap(t))).join(' · ')}</div><p>${esc(h.desc)}</p>
     ${pct ? `<div class="prog"><i><b style="width:${pct}%"></b></i>${left} min left<button class="cw-h" data-cw="${esc(h.id)}" aria-label="Remove from Continue Watching">${I.x}</button></div>` : ''}
-    <div class="bbtns"><button class="btn w" data-play="${esc(h.id)}">${I.play}${pct ? 'Resume' : 'Play'}</button><button class="btn g" data-id="${esc(h.id)}">${I.info}${isPhone() ? 'Details' : 'More Info'}</button></div></div></div></section>`;
+    <div class="bbtns"><button class="btn w" data-play="${esc(h.id)}">${I.play}${pct ? 'Resume' : 'Play'}</button><button class="btn g" data-id="${esc(h.id)}">${I.info}${isPhone() ? 'Details' : 'More Info'}</button><button class="btn g icb" id="rnd" aria-label="Random video" title="Random video">${I.rnd}</button></div></div></div></section>`;
   }
   out += '<div class="rows">';
   const cont = Object.entries(S.prog).filter(([id, p]) => BY.has(id) && !S.watched[id] && !hidden(id) && p.t > 20 && id !== h?.id).sort((a, b) => b[1].ts - a[1].ts).map(([id]) => BY.get(id));
