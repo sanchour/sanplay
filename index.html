@@ -635,11 +635,12 @@ function collectionsPage() {
 }
 function aboutPage() {
   const chans = new Set(DATA.map(v => v.channel)).size, hrs = Math.round(DATA.reduce((s, v) => s + (v.mins || 0), 0) / 60);
-  return `<article class="about fade"><h1>Sanplay</h1>
-  <p>A curated library of ${DATA.length.toLocaleString()} video essays, documentaries, lectures, and short films from ${chans.toLocaleString()} channels (${hrs.toLocaleString()} hours across ${ROWS.length} collections).</p>
+  return `<article class="about fade"><h1>A library of videos worth your one life.</h1>
+  <p>Sanplay is a hand-picked collection of ${DATA.length.toLocaleString()} video essays, documentaries, lectures and short films from ${chans.toLocaleString()} makers (${hrs.toLocaleString()} hours across ${ROWS.length} collections). Each one has something real to say about what it means to be human, and what there is in the world.</p>
+  <p>History, minds, crafts, science, cultures and the strange corners of the world sit side by side, because a good life is a wide one. Every video here was picked because it teaches, moves, surprises or changes how you see something.</p>
   <hr>
   <h2>How it works</h2>
-  <p>Videos are picked by hand and played through their original embeds. There is no autoplay, no infinite feed, and no account system.</p>
+  <p>Videos play through their creators' own embeds. There is no autoplay, no infinite feed, and no account system.</p>
   <p>Likes, dislikes, saved items, and finished videos adjust the ordering on Home and the match percentage. Disliking a video hides it. You can see the current weights in Settings → Your Taste.</p>
   <h2>Privacy &amp; data</h2>
   <p>Nothing is sent to a server. Your history, list, ratings, and notes are stored only in this browser. Use Settings → Backup to export or import them as JSON. Embedded players may set their own cookies once you press play.</p>
