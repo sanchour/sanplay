@@ -1238,7 +1238,7 @@ document.addEventListener('click', e => {
   if (d.snote) { closeSheet(); return openTitle(d.snote); }
   if (d.fk) { F[d.fk] = d.fv; return refreshSheet(); }
   if (d.ftog) { F[d.ftog] = !F[d.ftog]; return refreshSheet(); }
-  if (d.thtog !== undefined) { themesOpen = !themesOpen; return render(true); }
+  if (d.thtog !== undefined) { themesOpen = !themesOpen; if (!themesOpen) colTheme = ''; return render(true); }
   if (d.cth !== undefined) { colTheme = (!d.cth || colTheme === d.cth) ? '' : d.cth; return render(true); }
   if (d.fth) { F.themes = F.themes.includes(d.fth) ? F.themes.filter(x => x !== d.fth) : [...F.themes, d.fth]; return refreshSheet(); }
   if (d.freset !== undefined) { F = F0(); return refreshSheet(); }
