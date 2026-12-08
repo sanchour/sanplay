@@ -19,6 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
+<link rel="preconnect" href="https://s.ytimg.com">
 <link rel="preconnect" href="https://www.youtube-nocookie.com">
 <link rel="preconnect" href="https://www.youtube.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap">
@@ -352,6 +353,8 @@ mark{background:none;color:#fff;font-weight:900;text-decoration:underline;text-d
 .hero .tap:hover span{transform:scale(1.08);background:rgba(255,255,255,.28)}
 .hero .tap svg{margin-left:4px}
 .player{position:absolute;inset:0;z-index:4;background:#000}
+.player.warm{z-index:0;opacity:0;pointer-events:none}
+.player.warm::before{display:none}
 .player::before{content:"";position:absolute;inset:0;margin:auto;width:36px;height:36px;border-radius:50%;border:2.5px solid rgba(255,255,255,.16);border-top-color:#fff;animation:spin .7s linear infinite;z-index:0}
 @keyframes spin{to{transform:rotate(360deg)}}
 .player iframe,.player>div{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1}
@@ -973,6 +976,7 @@ function showTitle(id, autoplay) {
   setDocTitle();
   if (noteOpen) wireNote();
   if (autoplay) play(id);
+  else if ((!v.src || v.src === 'yt') && location.protocol !== 'file:') mountYT(v, false);
 }
 function closeTitle(skipBack, skipRender) {
   const lay = $('#lay');
@@ -1101,7 +1105,64 @@ function fixList(li, chk) { // keep checklists and bullet lists apart (browsers 
 }
 
 /* ---------- player ---------- */
-let ytMsg = null, ytState = {t: 0, d: 0, state: -1, muted: false};
+let ytMsg = null, ytState = {t: 0, d: 0, state: -1, muted: false}, ytHeard = false, ytWantPlay = false, ytId = null;
+function mountYT(v, auto) {
+  const hero = $('#hero'); if (!hero) return;
+  const id = v.id;
+  const start = S.prog[id] && !S.watched[id] ? Math.floor(Math.max(0, (S.prog[id].t || 0) - 3)) : 0;
+  if (ytMsg) { removeEventListener('message', ytMsg); ytMsg = null; }
+  hero.querySelector('.player')?.remove();
+  ytHeard = false; ytWantPlay = auto; ytId = id;
+  ytState = {t: start, d: (v.mins || 0) * 60, state: auto ? 3 : -1, muted: false};
+  const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=${auto ? 1 : 0}&enablejsapi=1&rel=0&playsinline=1&iv_load_policy=3${start > 0 ? `&start=${start}` : ''}&origin=${encodeURIComponent(location.origin)}`;
+  hero.insertAdjacentHTML('beforeend', `<div class="player${auto ? '' : ' warm'}"><iframe id="yt" src="${esc(src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`);
+  const sendYT = (func, args = []) => $('#yt')?.contentWindow?.postMessage(JSON.stringify({event: 'command', func, args}), '*');
+  ytp = {
+    playVideo: () => sendYT('playVideo'),
+    pauseVideo: () => sendYT('pauseVideo'),
+    seekTo: s => { ytState.t = s; sendYT('seekTo', [s, true]); },
+    mute: () => { ytState.muted = true; sendYT('mute'); },
+    unMute: () => { ytState.muted = false; sendYT('unMute'); },
+    isMuted: () => ytState.muted,
+    getPlayerState: () => ytState.state,
+    getCurrentTime: () => ytState.t,
+    getDuration: () => ytState.d,
+    destroy: () => {}
+  };
+  const poke = () => {
+    const w = $('#yt')?.contentWindow; if (!w) return;
+    w.postMessage(JSON.stringify({event: 'listening', id: 1, channel: 'widget'}), '*');
+    sendYT('addEventListener', ['onStateChange']);
+    sendYT('addEventListener', ['onError']);
+  };
+  const ifr = $('#yt');
+  ifr.addEventListener('load', () => { poke(); setTimeout(() => { if (!ytHeard && cur?.id === id) poke(); }, 350); });
+  ytMsg = e => {
+    if (!cur || cur.id !== id || !String(e.origin).includes('youtube')) return;
+    let msg = e.data; if (typeof msg === 'string') { try { msg = JSON.parse(msg); } catch (err) { return; } }
+    if (!msg || typeof msg !== 'object') return;
+    const first = !ytHeard;
+    ytHeard = true;
+    if (first && ytWantPlay) { ytWantPlay = false; sendYT('playVideo'); }
+    if (msg.event === 'onError' && hero.classList.contains('playing')) return fallback(id, 'This video can’t be played here. The creator may have turned off embedding.');
+    if (msg.event === 'infoDelivery' && msg.info) {
+      const f = msg.info;
+      if (typeof f.currentTime === 'number') ytState.t = f.currentTime;
+      if (typeof f.duration === 'number' && f.duration > 0) ytState.d = f.duration;
+      if (typeof f.muted === 'boolean') ytState.muted = f.muted;
+      if (typeof f.playerState === 'number') {
+        ytState.state = f.playerState;
+        if (hero.classList.contains('playing')) {
+          $('#lay').classList.toggle('dim', f.playerState === 1 || f.playerState === 3);
+          if ('mediaSession' in navigator) navigator.mediaSession.playbackState = f.playerState === 1 ? 'playing' : 'paused';
+          if (f.playerState === 2) saveProg();
+          if (f.playerState === 0) finish(id);
+        }
+      }
+    }
+  };
+  addEventListener('message', ytMsg);
+}
 function setMediaSession(v) {
   if (!('mediaSession' in navigator)) return;
   try {
@@ -1117,9 +1178,6 @@ function setMediaSession(v) {
 function play(id) {
   if (!cur || cur.id !== id) { openTitle(id, true); return; }
   const hero = $('#hero'); if (!hero) return;
-  if (hero.classList.contains('playing') && ytp && $('#yt')) {
-    ytp.playVideo(); $('#lay').scrollTo({top: 0, behavior: 'smooth'}); return;
-  }
   if (S.prefs.onePerDay) {
     const ids = todayIds();
     if (ids.length >= 1 && !ids.includes(id)) {
@@ -1130,11 +1188,23 @@ function play(id) {
     }
     if (!ids.includes(id)) { ids.push(id); save(); }
   }
+  const v = cur;
+  // Fast path: YouTube iframe was already pre-warmed (or already playing) on this Video Page!
+  if ((!v.src || v.src === 'yt') && ytId === id && $('#yt') && ytp) {
+    S.last = {id, ts: now()}; save();
+    hero.classList.add('playing'); $('#lay').classList.add('dim');
+    hero.querySelector('.player')?.classList.remove('warm');
+    $('#lay').scrollTo({top: 0, behavior: 'smooth'});
+    setMediaSession(v);
+    ytWantPlay = true;
+    ytp.playVideo();
+    if (!tick) tick = setInterval(saveProg, 5000);
+    return;
+  }
   stopPlayer();
   S.last = {id, ts: now()}; save();
   hero.classList.add('playing'); $('#lay').classList.add('dim'); $('#hero .player')?.remove();
   $('#lay').scrollTo({top: 0, behavior: 'smooth'});
-  const v = cur;
   const start = S.prog[id] && !S.watched[id] ? Math.floor(Math.max(0, (S.prog[id].t || 0) - 3)) : 0;
   setMediaSession(v);
   if (v.src && v.src !== 'yt') {
@@ -1177,52 +1247,7 @@ function play(id) {
     return;
   }
   if (location.protocol === 'file:') { hero.insertAdjacentHTML('beforeend', '<div class="player"></div>'); return fallback(id, 'YouTube only plays videos on a website. Open Sanplay from its web address, or watch this on YouTube.'); }
-  const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&enablejsapi=1&rel=0&playsinline=1&iv_load_policy=3${start > 0 ? `&start=${start}` : ''}&origin=${encodeURIComponent(location.origin)}`;
-  hero.insertAdjacentHTML('beforeend', `<div class="player"><iframe id="yt" src="${esc(src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`);
-  ytState = {t: start, d: (v.mins || 0) * 60, state: 3, muted: false};
-  const sendYT = (func, args = []) => $('#yt')?.contentWindow?.postMessage(JSON.stringify({event: 'command', func, args}), '*');
-  ytp = {
-    playVideo: () => sendYT('playVideo'),
-    pauseVideo: () => sendYT('pauseVideo'),
-    seekTo: s => { ytState.t = s; sendYT('seekTo', [s, true]); },
-    mute: () => { ytState.muted = true; sendYT('mute'); },
-    unMute: () => { ytState.muted = false; sendYT('unMute'); },
-    isMuted: () => ytState.muted,
-    getPlayerState: () => ytState.state,
-    getCurrentTime: () => ytState.t,
-    getDuration: () => ytState.d,
-    destroy: () => {}
-  };
-  let heard = false;
-  const poke = () => {
-    const w = $('#yt')?.contentWindow; if (!w) return;
-    w.postMessage(JSON.stringify({event: 'listening', id: 1, channel: 'widget'}), '*');
-    sendYT('addEventListener', ['onStateChange']);
-    sendYT('addEventListener', ['onError']);
-  };
-  const ifr = $('#yt');
-  ifr.addEventListener('load', () => { poke(); setTimeout(() => { if (!heard && cur?.id === id) poke(); }, 450); });
-  ytMsg = e => {
-    if (!cur || cur.id !== id || !String(e.origin).includes('youtube')) return;
-    let msg = e.data; if (typeof msg === 'string') { try { msg = JSON.parse(msg); } catch (err) { return; } }
-    if (!msg || typeof msg !== 'object') return;
-    heard = true;
-    if (msg.event === 'onError') return fallback(id, 'This video can’t be played here. The creator may have turned off embedding.');
-    if (msg.event === 'infoDelivery' && msg.info) {
-      const f = msg.info;
-      if (typeof f.currentTime === 'number') ytState.t = f.currentTime;
-      if (typeof f.duration === 'number' && f.duration > 0) ytState.d = f.duration;
-      if (typeof f.muted === 'boolean') ytState.muted = f.muted;
-      if (typeof f.playerState === 'number') {
-        ytState.state = f.playerState;
-        $('#lay').classList.toggle('dim', f.playerState === 1 || f.playerState === 3);
-        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = f.playerState === 1 ? 'playing' : 'paused';
-        if (f.playerState === 2) saveProg();
-        if (f.playerState === 0) finish(id);
-      }
-    }
-  };
-  addEventListener('message', ytMsg);
+  mountYT(v, true);
   tick = setInterval(saveProg, 5000);
 }
 function fallback(id, msg) { const p = $('#hero .player'); if (!p || p.querySelector('.fb')) return; p.insertAdjacentHTML('beforeend', `<div class="fb"><div><p>${esc(msg)}</p><a class="btn w" href="${esc(watchURL(BY.get(id)))}" target="_blank" rel="noopener">${I.yt}Watch on ${srcName(BY.get(id))}</a></div></div>`); }
@@ -1231,9 +1256,10 @@ function stopPlayer() {
   clearInterval(altTick); altTick = null;
   if (vimeoMsg) { removeEventListener('message', vimeoMsg); vimeoMsg = null; }
   if (ytMsg) { removeEventListener('message', ytMsg); ytMsg = null; }
+  ytId = null; ytHeard = false; ytWantPlay = false;
   $('#lay').classList.remove('dim');
   if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; } catch (e) {} }
-  if (ytp) { try { saveProg(); ytp.destroy(); } catch (e) {} } ytp = null;
+  if (ytp) { try { if ($('#hero')?.classList.contains('playing')) saveProg(); ytp.destroy(); } catch (e) {} } ytp = null;
 }
 function saveProg() {
   if (!ytp || !ytp.getCurrentTime || !cur) return;
