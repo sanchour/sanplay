@@ -91,6 +91,8 @@ svg{width:1em;height:1em;flex:none}
 .bb p{font-size:clamp(15px,1.15vw,19px);line-height:1.45;margin:0 0 22px;color:#f1f1f1;text-shadow:0 1px 10px rgba(0,0,0,.8);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .bb .prog{display:flex;align-items:center;gap:12px;margin:0 0 18px;font-size:14px;color:var(--t2);text-shadow:0 1px 6px rgba(0,0,0,.8)}
 .bb .prog i{width:180px;height:4px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}.bb .prog i b{display:block;height:100%;background:var(--red)}
+.cw-h{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:var(--t3);background:rgba(255,255,255,.12);transition:background .2s,color .2s}
+.cw-h:hover{background:rgba(255,255,255,.24);color:#fff}
 .bbtns{display:flex;gap:10px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:48px;padding:0 26px 0 22px;border-radius:999px;font-size:17px;font-weight:700;white-space:nowrap;transition:background .2s,transform .2s var(--spring)}
 .btn:active{transform:scale(.96)}
@@ -159,6 +161,10 @@ svg{width:1em;height:1em;flex:none}
 .cd .c{font-size:13px;color:var(--t4);margin:2px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cd .xm{position:absolute;top:-8px;left:-8px;z-index:3;width:30px;height:30px;border-radius:50%;background:#ff453a;color:#fff;display:none;place-items:center;font-size:16px;box-shadow:0 2px 10px rgba(0,0,0,.5)}
 .editing .cd .xm{display:grid}
+.cw-x{position:absolute;top:8px;right:8px;z-index:3;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.68);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;display:grid;place-items:center;font-size:14px;opacity:0;transition:opacity .2s,background .2s}
+.cd:hover .cw-x,.cw-x:focus-visible{opacity:1}
+.cw-x:hover{background:rgba(0,0,0,.9)}
+@media (hover:none){.cw-x{opacity:1}}
 
 /* top 10 */
 .t10{display:flex;align-items:flex-end}
@@ -559,7 +565,7 @@ const colVids = r => vis().filter(v => v.row === r);
 function card(v, o = {}) {
   const p = S.prog[v.id], w = S.watched[v.id], pct = p && p.d ? Math.min(100, Math.round(p.t / p.d * 100)) : 0;
   const bd = [w && !o.prog ? '<span class="w">WATCHED</span>' : '', v.lang && v.lang !== 'en' ? `<span>${esc(v.lang.toUpperCase())}</span>` : '', S.notes[v.id] ? '<span>NOTE</span>' : ''].join('');
-  return `<button class="cd" data-id="${esc(v.id)}" aria-label="${esc(v.title)}">${o.edit ? `<span class="xm" data-rm="${esc(v.id)}" role="button" aria-label="Remove">${I.minus}</span>` : ''}<div class="th">${imgTag(v)}${bd ? `<div class="bd">${bd}</div>` : ''}${o.prog ? `<div class="pb"><i style="width:${Math.max(4, pct)}%"></i></div>` : v.mins ? `<span class="du">${dur(v.mins)}</span>` : ''}</div>
+  return `<button class="cd" data-id="${esc(v.id)}" aria-label="${esc(v.title)}">${o.edit ? `<span class="xm" data-rm="${esc(v.id)}" role="button" aria-label="Remove">${I.minus}</span>` : ''}<div class="th">${imgTag(v)}${bd ? `<div class="bd">${bd}</div>` : ''}${o.prog ? `<span class="cw-x" data-cw="${esc(v.id)}" role="button" aria-label="Dismiss">${I.x}</span><div class="pb"><i style="width:${Math.max(4, pct)}%"></i></div>` : v.mins ? `<span class="du">${dur(v.mins)}</span>` : ''}</div>
     <div class="t">${esc(v.title)}</div>${o.ch ? `<div class="c">${esc(v.channel)}</div>` : ''}</button>`;
 }
 const tileHTML = r => { const vs = colVids(r); if (!vs.length) return ''; const top = ranked(vs, 5)[0]; return `<button class="tile" data-col="${esc(r)}" style="--tint:${tint(r)}">${imgTag(top)}<b>${esc(r)}</b><small>${vs.length} videos</small></button>`; };
@@ -595,7 +601,7 @@ function home() {
     out += `<section class="bb">${imgTag(h, true, 'art')}<img class="blur" alt="" src="${esc(thumbURL(h))}">
     <div class="card0">${imgTag(h, true, 'art2')}<div class="in"><h1>${esc(h.title)}</h1>
     <div class="tgl">${esc(h.channel)} · ${h.tags.slice(0, 2).map(t => esc(cap(t))).join(' · ')}</div><p>${esc(h.desc)}</p>
-    ${pct ? `<div class="prog"><i><b style="width:${pct}%"></b></i>${left} min left</div>` : ''}
+    ${pct ? `<div class="prog"><i><b style="width:${pct}%"></b></i>${left} min left<button class="cw-h" data-cw="${esc(h.id)}" aria-label="Remove from Continue Watching">${I.x}</button></div>` : ''}
     <div class="bbtns"><button class="btn w" data-play="${esc(h.id)}">${I.play}${pct ? 'Resume' : 'Play'}</button><button class="btn g" data-id="${esc(h.id)}">${I.info}${isPhone() ? 'Details' : 'More Info'}</button></div></div></div></section>`;
   }
   out += '<div class="rows">';
@@ -986,7 +992,7 @@ function sheetPage(p) {
   }
   if (p === 'notes') {
     const ns = Object.entries(S.notes).filter(([id]) => BY.has(id)).sort((a, b) => b[1].ts - a[1].ts);
-    return `<div class="sh sub">${back('Settings')}<h2>Notes</h2><span style="min-width:70px"></span></div>${ns.length ? `<div class="gp">${ns.map(([id, n]) => { const t = document.createElement('div'); t.innerHTML = n.h; return `<button class="gr" data-snote="${esc(id)}" style="align-items:flex-start;flex-direction:column;gap:2px"><b style="font-weight:700">${esc(BY.get(id).title)}</b><span style="color:#8e8e93;font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(t.innerText.slice(0, 200))}</span></button>`; }).join('')}</div>` : `<div class="empty" style="margin:6vh auto">${I.note}<b>No notes yet</b>Tap the note icon on any video to write one.</div>`}`;
+    return `<div class="sh sub">${back('Settings')}<h2>Notes</h2><span style="min-width:70px"></span></div>${ns.length ? `<div class="gp">${ns.map(([id, n]) => { const t = document.createElement('div'); t.innerHTML = n.h; return `<button class="gr" data-snote="${esc(id)}" style="align-items:flex-start;flex-direction:column;gap:2px"><b style="font-weight:700">${esc(BY.get(id).title)}</b><span style="color:#8e8e93;font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(t.innerText.slice(0, 200))}</span></button>`; }).join('')}</div><p class="gf"></p><div class="gp"><button class="gr a" id="expmd">Export Notes as Markdown</button></div>` : `<div class="empty" style="margin:6vh auto">${I.note}<b>No notes yet</b>Tap the note icon on any video to write one.</div>`}`;
   }
   if (p === 'hidden') {
     const hid = Object.keys(S.rate).filter(id => hidden(id) && BY.has(id)).map(id => BY.get(id));
@@ -1019,10 +1025,35 @@ function merge(inc) {
   save(); touch(); refreshSheet(); toast('Backup imported');
 }
 
+function htmlToMd(html) {
+  const d = document.createElement('div'); d.innerHTML = clean(html);
+  const walk = n => {
+    if (n.nodeType === 3) return n.textContent;
+    if (n.nodeType !== 1) return '';
+    const t = n.tagName, inner = [...n.childNodes].map(walk).join('');
+    if (t === 'BR') return '\n';
+    if (t === 'B' || t === 'STRONG') return inner.trim() ? `**${inner}**` : inner;
+    if (t === 'I' || t === 'EM') return inner.trim() ? `*${inner}*` : inner;
+    if (t === 'H3') return `\n### ${inner.trim()}\n`;
+    if (t === 'UL') return '\n' + [...n.children].map(li => (n.classList.contains('chk') ? (li.hasAttribute('data-done') ? '- [x] ' : '- [ ] ') : '- ') + walk(li).trim()).join('\n') + '\n';
+    if (t === 'OL') return '\n' + [...n.children].map((li, i) => `${i + 1}. ${walk(li).trim()}`).join('\n') + '\n';
+    if (t === 'DIV' || t === 'P') return inner + '\n';
+    return inner;
+  };
+  return walk(d).replace(/\n{3,}/g, '\n\n').trim();
+}
+function exportNotesMd() {
+  const ns = Object.entries(S.notes).filter(([id]) => BY.has(id)).sort((a, b) => b[1].ts - a[1].ts);
+  if (!ns.length) return;
+  const md = ns.map(([id, n]) => { const v = BY.get(id); return `## ${v.title}\n${v.channel} — ${watchURL(v)}\n\n${htmlToMd(n.h)}`; }).join('\n\n---\n\n') + '\n';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([md], {type: 'text/markdown;charset=utf-8'})); a.download = `sanplay-notes-${stamp()}.md`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); toast('Notes exported');
+}
+
 /* ================= events ================= */
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-rm],[data-play],button,a,[data-id],[data-sclose],label'); if (!t) { if (e.target.id === 'lay') closeTitle(); return; }
+  const t = e.target.closest('[data-cw],[data-rm],[data-play],button,a,[data-id],[data-sclose],label'); if (!t) { if (e.target.id === 'lay') closeTitle(); return; }
   const d = t.dataset;
+  if (d.cw) { e.stopPropagation(); delete S.prog[d.cw]; if (S.last && S.last.id === d.cw) S.last = null; save(); render(true); toast('Removed from Continue Watching'); return; }
   if (d.rm) { e.stopPropagation(); if (view === 'list') delete S.list[d.rm]; else { delete S.watched[d.rm]; } save(); touch(); render(true); toast('Removed'); return; }
   if (editing && d.id && !cur && (view === 'list' || view === 'watched')) return;
   if (d.sclose !== undefined) return closeSheet();
@@ -1056,6 +1087,7 @@ document.addEventListener('click', e => {
   if (t.id === 'gear') return openSheet('main');
   if (t.id === 'fbtn') return openSheet('filters');
   if (t.id === 'clr') { e.preventDefault(); q = ''; $('#q').value = ''; $('#sfield').classList.remove('has'); $('#q').focus(); return results(); }
+  if (t.id === 'expmd') return exportNotesMd();
   if (t.id === 'exp') { const out = Object.assign({}, S); if (!S.prefs.notesInBackup) delete out.notes; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], {type: 'application/json'})); a.download = `sanplay-backup-${stamp()}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); toast(S.prefs.notesInBackup ? 'Backup saved, with notes' : 'Backup saved, without notes'); return; }
   if (t.id === 'rst') { $('#rstc').innerHTML = 'This erases your history, list, ratings and notes on this device. <button id="rsy" style="color:#ff453a;font-weight:700">Erase</button> · <button id="rsn" style="color:var(--blue);font-weight:600">Cancel</button>'; return; }
   if (t.id === 'rsn') { $('#rstc').innerHTML = ''; return; }
@@ -1106,6 +1138,7 @@ fetch('data.json?v=' + 1796715775).then(r => r.json()).then(d => {
   view = routeFromHash(); render(false);
   const m = location.hash.match(/^#v-(.+)$/); if (m && BY.has(decodeURIComponent(m[1]))) showTitle(decodeURIComponent(m[1]));
 }).catch(() => { $('#main').innerHTML = emptyBox('Couldn’t load the library', 'Check your connection and refresh.'); });
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 </script>
 </body>
