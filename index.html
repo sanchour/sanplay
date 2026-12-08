@@ -176,12 +176,12 @@ svg{width:1em;height:1em;flex:none}
 
 /* collection tiles */
 .tile{position:relative;display:block;width:100%;aspect-ratio:16/10;border-radius:var(--r2);overflow:hidden;text-align:left;transform:translateZ(0);transition:box-shadow .25s,transform .2s var(--spring)}
-@media (hover:hover){.tile:hover{box-shadow:0 0 0 1.5px rgba(255,255,255,.26)}.tile:hover img{transform:scale(1.045)}}
+@media (hover:hover){.tile:hover{box-shadow:0 0 0 1.5px rgba(255,255,255,.26)}.tile:hover img{transform:scale(1.045) translateZ(0)}}
 .tile:active{transform:scale(.97)}
-.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;transition:transform .5s var(--ease)}
-.tile::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(25deg,var(--tint) 16%,color-mix(in srgb,var(--tint) 66%,transparent) 52%,color-mix(in srgb,var(--tint) 12%,transparent) 100%)}
-.tile b{position:absolute;z-index:2;left:16px;right:16px;bottom:34px;font-size:clamp(20px,1.7vw,28px);font-weight:900;line-height:1.05;letter-spacing:-.025em;text-shadow:0 2px 14px rgba(0,0,0,.35)}
-.tile small{position:absolute;z-index:2;left:16px;bottom:13px;font-size:13px;font-weight:700;color:rgba(255,255,255,.82)}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;transform:scale(1) translateZ(0);transition:transform .5s var(--ease)}
+.tile::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;transform:translateZ(0);background:linear-gradient(25deg,var(--tint) 16%,color-mix(in srgb,var(--tint) 66%,transparent) 52%,color-mix(in srgb,var(--tint) 12%,transparent) 100%)}
+.tile b{position:absolute;z-index:2;transform:translateZ(0);left:16px;right:16px;bottom:34px;font-size:clamp(20px,1.7vw,28px);font-weight:900;line-height:1.05;letter-spacing:-.025em;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+.tile small{position:absolute;z-index:2;transform:translateZ(0);left:16px;bottom:13px;font-size:13px;font-weight:700;color:rgba(255,255,255,.82)}
 .tl .tile{aspect-ratio:16/11}
 .tl .tile b{font-size:clamp(18px,1.45vw,24px);bottom:32px}
 
