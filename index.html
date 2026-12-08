@@ -313,10 +313,17 @@ mark{background:none;color:#fff;font-weight:900;text-decoration:underline;text-d
 .lay{position:fixed;inset:0;z-index:60;display:none;overflow-y:auto;overscroll-behavior:none;background:rgba(0,0,0,.78);transition:background .35s var(--ease),opacity .18s var(--ease)}
 .lay.on{display:block}
 .lay.dim{background:rgba(0,0,0,.96)}
+.lay.cinema{background:#000}
+.lay.cinema .tp{width:min(1380px,96vw);margin:24px auto 60px;background:#000;box-shadow:none}
+.lay.cinema .tp .x{top:14px;right:14px;opacity:.16}
+.lay.cinema .tp .x:hover{opacity:1}
+.lay.cinema .tb{opacity:.12}
+.lay.cinema .tb:hover{opacity:1}
+.lay.cinema .hero{border-radius:var(--r2)}
 .lay.out{opacity:0;pointer-events:none}
 .lay.out .tp{transform:translateY(14px) scale(.985);transition:transform .18s var(--ease)}
 @media (max-width:760px){.lay.out .tp{transform:translateX(18%);opacity:0;transition:transform .2s var(--ease),opacity .2s var(--ease)}}
-.tp{position:relative;width:min(1040px,94vw);margin:70px auto 60px;background:radial-gradient(ellipse 90% 420px at 50% 0,color-mix(in srgb,var(--atint,transparent) 32%,transparent),transparent 72%),var(--bg2);border-radius:var(--r3);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 120px -20px color-mix(in srgb,var(--atint,transparent) 34%,transparent);animation:tpIn .4s var(--ease)}
+.tp{position:relative;width:min(1040px,94vw);margin:70px auto 60px;background:radial-gradient(ellipse 90% 420px at 50% 0,color-mix(in srgb,var(--atint,transparent) 32%,transparent),transparent 72%),var(--bg2);border-radius:var(--r3);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 120px -20px color-mix(in srgb,var(--atint,transparent) 34%,transparent);animation:tpIn .4s var(--ease);transition:width .35s var(--ease),margin .35s var(--ease),background .35s var(--ease)}
 @keyframes tpIn{from{opacity:0;transform:translateY(30px) scale(.97)}}
 .tp .x{position:absolute;top:-54px;right:0;z-index:6;width:42px;height:42px;border-radius:50%;background:rgba(60,60,64,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:grid;place-items:center;font-size:20px;transition:background .2s,transform .2s var(--spring)}
 .tp .x:hover{background:rgba(90,90,96,.9)}.tp .x:active{transform:scale(.9)}
@@ -472,6 +479,8 @@ mark{background:none;color:#fff;font-weight:900;text-decoration:underline;text-d
 .gr.a{color:var(--blue)}.gr.dz{color:#ff453a}
 button.gr:active,label.gr:active{background:#2c2c2e}
 .gr .ck{margin-left:auto;color:var(--blue);font-size:20px}
+.gr .ks{margin-left:auto;display:inline-flex;align-items:center;gap:5px;color:var(--t4);font-size:13px}
+.gr kbd{font:700 12.5px var(--font);color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:6px;padding:3px 8px;min-width:26px;text-align:center}
 .gr .bar{flex:1;height:6px;border-radius:3px;background:#2c2c2e;overflow:hidden}
 .gr .bar i{display:block;height:100%;border-radius:3px;background:#fff}.gr .bar i.n{background:#ff453a}
 .gr .lb{width:9em;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15.5px}
@@ -545,7 +554,8 @@ const I = {
   clock:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   share:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12m0-12 4 4m-4-4-4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
   rnd:'<svg class="ic" viewBox="0 0 24 24" style="stroke-width:2.1"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>',
-  edit:'<svg class="ic" viewBox="0 0 24 24"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>'
+  edit:'<svg class="ic" viewBox="0 0 24 24"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>',
+  kb:'<svg class="ic" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/></svg>'
 };
 
 /* ================= state ================= */
@@ -743,7 +753,7 @@ function aboutPage() {
   <h2>Credits &amp; removal</h2>
   <p>Sanplay is a non-commercial personal project and hosts no video files. All videos belong to their creators and play via official embeds. If you are a creator and want a video removed or credited differently, open an issue on GitHub.</p>
   <h2>Shortcuts</h2>
-  <ul><li><kbd>/</kbd> to search, <kbd>Esc</kbd> to close</li><li>Player: <kbd>Space</kbd> / <kbd>K</kbd> play or pause, <kbd>←</kbd> <kbd>→</kbd> or <kbd>J</kbd> <kbd>L</kbd> seek, <kbd>M</kbd> mute, <kbd>F</kbd> fullscreen</li></ul>
+  <ul><li><kbd>/</kbd> to search, <kbd>Esc</kbd> to close</li><li>Player: <kbd>Space</kbd> / <kbd>K</kbd> play or pause, <kbd>C</kbd> cinema mode, <kbd>←</kbd> <kbd>→</kbd> or <kbd>J</kbd> <kbd>L</kbd> seek, <kbd>M</kbd> mute, <kbd>F</kbd> fullscreen</li></ul>
   </article>`;
 }
 
@@ -926,7 +936,7 @@ function showTitle(id, autoplay) {
   clearTimeout(closeT);
   stopPlayer(); cur = v; noteOpen = !!S.notes[id];
   const tp = $('#tp'); tp.style.setProperty('--atint', tint(v.row)); tp.innerHTML = titleHTML(v);
-  const lay = $('#lay'); lay.classList.remove('out'); lay.classList.add('on'); lay.scrollTop = 0; document.body.classList.add('noscroll');
+  const lay = $('#lay'); lay.classList.remove('out', 'cinema'); lay.classList.add('on'); lay.scrollTop = 0; document.body.classList.add('noscroll');
   setDocTitle();
   if (noteOpen) wireNote();
   if (autoplay) play(id);
@@ -934,6 +944,7 @@ function showTitle(id, autoplay) {
 function closeTitle(skipBack, skipRender) {
   const lay = $('#lay');
   if (!lay.classList.contains('on') || lay.classList.contains('out')) return;
+  lay.classList.remove('cinema');
   saveNote(); stopPlayer(); document.body.classList.remove('noscroll'); cur = null;
   if (!skipBack && location.hash.startsWith('#v-')) history.back();
   if (!skipRender && (view !== 'home' || homeDirty)) render(true); else setDocTitle();
@@ -1115,8 +1126,26 @@ function sheetPage(p) {
     <div class="gp"><button class="gr" data-spush="taste"><span class="ico" style="--k:#ff375f">${I.upf}</span>Your Taste<span class="v">${taste ? '' : 'Not trained yet'}</span><span class="chv">${I.r}</span></button>
       <button class="gr" data-spush="notes"><span class="ico" style="--k:#ff9f0a">${I.note}</span>Notes<span class="v">${nn}</span><span class="chv">${I.r}</span></button>
       <button class="gr" data-spush="backup"><span class="ico" style="--k:#30d158">${I.share}</span>Backup<span class="chv" style="margin-left:auto">${I.r}</span></button>
+      <button class="gr" data-spush="keys"><span class="ico" style="--k:#5e5ce6">${I.kb}</span>Keyboard Shortcuts<span class="chv" style="margin-left:auto">${I.r}</span></button>
       <button class="gr" data-v="about"><span class="ico" style="--k:#0a84ff">${I.info}</span>About Sanplay<span class="chv" style="margin-left:auto">${I.r}</span></button></div><p class="gf"></p>
     <div class="gp"><button class="gr dz" id="rst">Reset All Data</button></div><p class="gf" id="rstc"></p>`;
+  }
+  if (p === 'keys') {
+    const kr = (label, keys) => `<div class="gr"><span>${esc(label)}</span><span class="ks">${keys}</span></div>`;
+    return `<div class="sh sub">${back('Settings')}<h2>Keyboard Shortcuts</h2><span style="min-width:70px"></span></div>
+      <p class="gh">Navigation</p><div class="gp">
+        ${kr('Search', '<kbd>/</kbd>')}
+        ${kr('Close / exit Cinema Mode', '<kbd>Esc</kbd>')}
+      </div><p class="gf"></p>
+      <p class="gh">Video Player</p><div class="gp">
+        ${kr('Play or pause', '<kbd>Space</kbd> / <kbd>K</kbd>')}
+        ${kr('Cinema mode', '<kbd>C</kbd>')}
+        ${kr('Fullscreen', '<kbd>F</kbd>')}
+        ${kr('Mute or unmute', '<kbd>M</kbd>')}
+        ${kr('Seek 5 seconds', '<kbd>←</kbd> <kbd>→</kbd>')}
+        ${kr('Seek 10 seconds', '<kbd>J</kbd> <kbd>L</kbd>')}
+        ${kr('Jump to 0%–90%', '<kbd>0</kbd>–<kbd>9</kbd>')}
+      </div><p class="gf">Shortcuts work anywhere on desktop when not typing in Search or Notes.</p>`;
   }
   if (p === 'backup') {
     const lb = S.lastBackup ? Math.floor((now() - S.lastBackup) / 86400000) : null;
@@ -1265,7 +1294,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.target.id === 'q' && e.key === 'Enter') { addRecent(q); e.target.blur(); return; }
-  if (e.key === 'Escape') { if ($('#sheet').classList.contains('on')) return closeSheet(); if ($('#lay').classList.contains('on')) return closeTitle(); if (view === 'search') return go('home'); }
+  if (e.key === 'Escape') { if ($('#sheet').classList.contains('on')) return closeSheet(); if ($('#lay').classList.contains('cinema')) { $('#lay').classList.remove('cinema'); toast('Cinema mode off'); return; } if ($('#lay').classList.contains('on')) return closeTitle(); if (view === 'search') return go('home'); }
   const typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
   if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === '/') { e.preventDefault(); go('search'); return; }
@@ -1281,6 +1310,10 @@ document.addEventListener('keydown', e => {
     e.preventDefault(); const d = ytp.getDuration() || 0, t = (ytp.getCurrentTime() || 0) + (k === 'l' ? 10 : 5); ytp.seekTo(d ? Math.min(d, t) : t, true);
   } else if (ytp && ytp.isMuted && k === 'm') {
     e.preventDefault(); ytp.isMuted() ? ytp.unMute() : ytp.mute();
+  } else if (k === 'c') {
+    e.preventDefault(); const lay = $('#lay'), on = lay.classList.toggle('cinema');
+    if (on) lay.scrollTo({top: 0, behavior: 'smooth'});
+    toast(on ? 'Cinema mode' : 'Cinema mode off');
   } else if (k === 'f') {
     e.preventDefault(); document.fullscreenElement ? document.exitFullscreen?.() : $('#hero')?.requestFullscreen?.();
   } else if (ytp && ytp.seekTo && /^[0-9]$/.test(e.key)) {
