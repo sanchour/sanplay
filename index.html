@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0b0b0c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -30,9 +30,9 @@
   --ease:cubic-bezier(.22,.8,.24,1);--spring:cubic-bezier(.34,1.3,.64,1);
 }
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;color-scheme:dark;background:var(--bg)}
-body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--t1);font:500 16px/1.5 var(--font),-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-main{position:fixed;inset:0;overflow-y:auto;overflow-x:clip;overscroll-behavior:none;-webkit-overflow-scrolling:touch}
+html{overscroll-behavior:none;-webkit-text-size-adjust:100%;color-scheme:dark;background:var(--bg)}
+body{margin:0;overscroll-behavior:none;overflow-x:clip;background:var(--bg);color:var(--t1);font:500 16px/1.5 var(--font),-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+header,nav,button,.cd,.tile,.rh,.ph,.sh,.tbar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button,input,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer}
 a{color:inherit;text-decoration:none}
@@ -40,14 +40,14 @@ img{display:block}
 svg{width:1em;height:1em;flex:none}
 .ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:10px}
-.noscroll main{overflow:hidden}
+.noscroll{overflow:hidden}
 .fade{animation:fadeIn .35s var(--ease)}
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* ---------- top bar ---------- */
-.hd{position:fixed;inset:0 0 auto;z-index:40;height:calc(var(--hh) + var(--sat));padding:var(--sat) var(--pad) 0;display:flex;align-items:center;gap:6px;background:#000;transition:background .35s var(--ease),box-shadow .35s}
-.hd.glass{background:rgba(12,12,14,.68);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);box-shadow:0 .5px 0 rgba(255,255,255,.08)}
+.hd{position:fixed;inset:0 0 auto;z-index:40;height:calc(var(--hh) + var(--sat));padding:var(--sat) var(--pad) 0;display:flex;align-items:center;gap:6px;background:#000;transition:background .25s var(--ease),box-shadow .25s}
+.hd.glass{background:rgba(11,11,12,.94);box-shadow:0 .5px 0 rgba(255,255,255,.1)}
 .hnav{display:flex;align-items:center;gap:2px;margin-right:10px}
 .hnav .ib{width:34px;height:34px;font-size:19px}
 .hnav .ib:disabled{opacity:.28;pointer-events:none}
@@ -63,19 +63,20 @@ svg{width:1em;height:1em;flex:none}
 .ib.on{background:rgba(255,255,255,.16)}
 .tabs{display:none}
 @media (max-width:760px){
-  :root{--hh:54px;--pad:16px;--gap:10px}
-  .hd{gap:2px}
+  :root{--hh:52px;--pad:16px;--gap:10px}
+  .hd{gap:2px;background:linear-gradient(180deg,rgba(11,11,12,.86),rgba(11,11,12,0))}
+  .hd.glass{background:rgba(11,11,12,.94)}
   .hnav{margin-right:4px}
   .hnav.off{display:none}
   .ib{width:36px;height:36px;font-size:20px}
   .nav{display:none}
-  .ptitle{display:block}
-  .tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;inset:auto 0 0;z-index:40;padding:7px 0 calc(5px + var(--sab));background:rgba(12,12,14,.82);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border-top:.5px solid rgba(255,255,255,.1)}
+  .ptitle{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;inset:auto 0 0;z-index:40;padding:7px 0 calc(6px + var(--sab));background:rgba(12,12,14,.95);border-top:.5px solid rgba(255,255,255,.12)}
   .tabs button{display:grid;justify-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--t4);transition:color .18s,transform .18s var(--spring)}
   .tabs button:active{transform:scale(.9)}
   .tabs svg{font-size:24px}
   .tabs button.on{color:#fff}
-  main{padding-bottom:calc(74px + var(--sab))}
+  .rows,.page,.sx,.about{padding-bottom:calc(84px + var(--sab))}
 }
 </style>
 </head>
@@ -123,7 +124,7 @@ svg{width:1em;height:1em;flex:none}
   .bb::before{background:linear-gradient(180deg,rgba(0,0,0,.2),var(--bg) 94%)}
   .bb::after{display:none}
   .bb .card0{position:relative;z-index:2;border-radius:var(--r2);overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.6),0 0 0 .5px rgba(255,255,255,.12)}
-  .bb .card0>.art2{display:block;width:100%;aspect-ratio:4/3.5;object-fit:cover}
+  .bb .card0>.art2{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
   .bb .card0::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.7) 58%,rgba(0,0,0,.95))}
   .bb .in{position:absolute;left:16px;right:16px;bottom:16px;width:auto;text-align:center}
   .bb h1{font-size:25px;margin-bottom:6px}
@@ -375,13 +376,14 @@ mark{background:none;color:#fff;font-weight:900;text-decoration:underline;text-d
   .tp{width:100%;margin:0;border-radius:0;min-height:100%;background:#000;box-shadow:none;animation:push .4s var(--ease);padding-top:calc(var(--sat) + 52px)}
   @keyframes push{from{transform:translateX(24%);opacity:.3}}
   .tp .x{display:none}
-  .tp .tbar{display:flex;align-items:center;position:fixed;top:0;left:0;right:0;z-index:70;height:calc(52px + var(--sat));padding:var(--sat) 8px 0;background:rgba(0,0,0,.82);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
-  .tp .tbar button{display:inline-flex;align-items:center;gap:2px;height:40px;padding:0 8px;font-size:17px;font-weight:600;color:#fff}
-  .tp .tbar svg{font-size:24px}
+  .tp .tbar{display:flex;align-items:center;justify-content:space-between;position:fixed;top:0;left:0;right:0;z-index:70;height:calc(50px + var(--sat));padding:var(--sat) 8px 0;background:rgba(11,11,12,.94);border-bottom:.5px solid rgba(255,255,255,.08)}
+  .tp .tbar button{display:inline-flex;align-items:center;gap:2px;height:40px;padding:0 10px;font-size:16.5px;font-weight:600;color:#fff}
+  .tp .tbar .tt{flex:1;text-align:center;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px;color:var(--t2)}
+  .tp .tbar svg{font-size:22px}
   .hero{border-radius:0}
   .hero::after,.hero .ov{display:none}
   .hero .tap span{width:62px;height:62px;font-size:26px}
-  .tb{padding:16px 16px 50px}
+  .tb{padding:16px 16px calc(54px + var(--sab))}
   .mh{display:block;font-size:24px;font-weight:900;letter-spacing:-.025em;line-height:1.12;margin:0 0 8px}
   .mt{font-size:14px}
   .mb{display:grid;gap:8px;margin:16px 0 4px}
@@ -510,7 +512,8 @@ const I = {
   list:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="4" rx="2"/><rect x="3" y="10" width="18" height="4" rx="2"/><rect x="3" y="16" width="18" height="4" rx="2"/></svg>',
   filt:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
   srch:'<svg class="ic" viewBox="0 0 24 24" style="stroke-width:2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>',
-  clock:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+  clock:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  share:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12m0-12 4 4m-4-4-4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>'
 };
 
 /* ================= state ================= */
@@ -541,23 +544,28 @@ const srcName = v => ({vimeo:'Vimeo', archive:'Internet Archive', ted:'TED', nfb
 /* ================= recommendation engine =================
    Likes, dislikes (which also hide), saves and finished videos add weight to a video's topics,
    channel and collection. Score = affinity + a gentle daily shuffle + a nudge for smaller makers. */
-const feats = v => [...v.tags.map(t => ['t:' + t, 1 / Math.sqrt(v.tags.length)]), ['c:' + v.channel, 1.1], ['r:' + v.row, .6]];
-let P = {}, taste = false, profDirty = true;
+const feats = v => v._f || (v._f = [...v.tags.map(t => ['t:' + t, 1 / Math.sqrt(v.tags.length || 1)]), ['c:' + v.channel, 1.1], ['r:' + v.row, .6]]);
+let P = {}, taste = false, profDirty = true, coverCache = new Map();
 function profile() {
-  if (!profDirty) return; profDirty = false; P = {};
+  if (!profDirty) return; profDirty = false; P = {}; coverCache.clear();
   const add = (v, w) => { if (v) for (const [f, k] of feats(v)) P[f] = (P[f] || 0) + w * k; };
   for (const [id, [r]] of Object.entries(S.rate)) add(BY.get(id), r > 0 ? 2 : -2.4);
   for (const id in S.watched) if (!S.rate[id]) add(BY.get(id), .5);
   for (const id in S.list) add(BY.get(id), .7);
   taste = Object.keys(P).length > 0;
+  for (const v of DATA) {
+    let s = 0; for (const [f, k] of feats(v)) s += (P[f] || 0) * k;
+    v._aff = s;
+    v._s = s + jit(v.id, 0) * .9 + (v.gem ? .15 : 0) - (S.watched[v.id] ? 4 : 0);
+  }
 }
 const touch = () => { profDirty = true; };
 const seed = (() => { const d = new Date(); return d.getFullYear() * 1000 + d.getMonth() * 40 + d.getDate(); })();
 const rseed = Math.floor(Math.random() * 1e9);
 const jit = (id, salt = 0, sd = seed) => { let h = 2166136261 ^ (sd + salt); for (const c of id) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 1000) / 1000; };
 const rjit = (id, salt = 0) => jit(id, salt, rseed);
-const aff = v => { let s = 0; for (const [f, k] of feats(v)) s += (P[f] || 0) * k; return s; };
-const score = (v, salt = 0) => aff(v) + jit(v.id, salt) * .9 + (v.gem ? .15 : 0) - (S.watched[v.id] ? 4 : 0);
+const aff = v => v._aff || 0;
+const score = (v, salt = 0) => salt ? aff(v) + jit(v.id, salt) * .9 + (v.gem ? .15 : 0) - (S.watched[v.id] ? 4 : 0) : (v._s ?? 0);
 const match = v => taste ? Math.max(52, Math.min(99, Math.round(74 + 25 * Math.tanh(aff(v) / 2.5)))) : 0;
 const vis = () => DATA.filter(v => !hidden(v.id));
 const ranked = (arr, salt) => arr.map(v => [score(v, salt), v]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
@@ -577,7 +585,12 @@ function card(v, o = {}) {
   return `<button class="cd" data-id="${esc(v.id)}" aria-label="${esc(v.title)}">${o.edit ? `<span class="xm" data-rm="${esc(v.id)}" role="button" aria-label="Remove">${I.minus}</span>` : ''}<div class="th">${imgTag(v)}${bd ? `<div class="bd">${bd}</div>` : ''}${o.prog ? `<span class="cw-x" data-cw="${esc(v.id)}" role="button" aria-label="Dismiss">${I.x}</span><div class="pb"><i style="width:${Math.max(4, pct)}%"></i></div>` : v.mins ? `<span class="du">${dur(v.mins)}</span>` : ''}</div>
     <div class="t">${esc(v.title)}</div>${o.ch ? `<span class="c" data-ch="${esc(v.channel)}">${esc(v.channel)}</span>` : ''}</button>`;
 }
-const tileHTML = r => { const vs = colVids(r); if (!vs.length) return ''; const top = ranked(vs, 5)[0]; return `<button class="tile" data-col="${esc(r)}" style="--tint:${tint(r)}">${imgTag(top)}<b>${esc(r)}</b><small>${vs.length} videos</small></button>`; };
+const tileHTML = r => {
+  const vs = colVids(r); if (!vs.length) return '';
+  let top = coverCache.get(r);
+  if (!top) { top = vs.reduce((a, b) => (b._s ?? 0) > (a._s ?? 0) ? b : a, vs[0]); coverCache.set(r, top); }
+  return `<button class="tile" data-col="${esc(r)}" style="--tint:${tint(r)}">${imgTag(top)}<b>${esc(r)}</b><small>${vs.length} videos</small></button>`;
+};
 let rowQ = [], rowIO = null;
 function rowBody(items, o) {
   return o.tiles ? items.map(tileHTML).join('') : o.ten ? items.map((v, i) => `<div class="t10"><span class="num" aria-hidden="true">${i + 1}</span>${card(v)}</div>`).join('') : items.map(v => card(v, o)).join('');
@@ -585,7 +598,7 @@ function rowBody(items, o) {
 function row(title, items, o = {}) {
   if (!items.length) return '';
   const k = rowQ.length; rowQ.push({items, o});
-  const eager = k < 4;
+  const eager = k < 6;
   return `<section class="row" data-rk="${k}"${eager ? ' data-hd="1"' : ''}><div class="rh"><h2>${esc(title)}</h2>${o.sub ? `<span class="sub">${esc(o.sub)}</span>` : ''}${o.all ? `<button class="sa" data-all="${esc(o.all)}">See all ${I.r}</button>` : ''}</div>
     <div class="trk"><button class="hdl l" aria-label="Previous" hidden>${I.l}</button><div class="sl${o.ten ? ' ten' : ''}${o.tiles ? ' tl' : ''}"${eager ? '' : ` style="min-height:${o.tiles ? 190 : 250}px"`}>${eager ? rowBody(items, o) : ''}</div><button class="hdl r" aria-label="Next">${I.r}</button></div></section>`;
 }
@@ -597,18 +610,8 @@ function hydrateRow(sec) {
   sl.style.minHeight = '';
   sec.dataset.hd = '1';
   initSlider(sec);
-  if (sl._sx) sl.scrollLeft = sl._sx;
   const l = sec.querySelector('.hdl.l'), r = sec.querySelector('.hdl.r');
   l.hidden = sl.scrollLeft < 8; r.hidden = sl.scrollLeft + sl.clientWidth >= sl.scrollWidth - 8;
-}
-function dehydrateRow(sec) {
-  if (!sec.dataset.hd) return;
-  const sl = sec.querySelector('.sl');
-  const h = sl.offsetHeight;
-  if (h) sl.style.minHeight = h + 'px';
-  sl._sx = sl.scrollLeft;
-  sl.innerHTML = '';
-  delete sec.dataset.hd;
 }
 function wireRows() {
   if (rowIO) rowIO.disconnect();
@@ -619,12 +622,13 @@ function wireRows() {
     const m = eager.map(sec => { const sl = sec.querySelector('.sl'); return [sec.querySelector('.hdl.l'), sec.querySelector('.hdl.r'), sl.scrollLeft, sl.clientWidth, sl.scrollWidth]; });
     for (const [l, r, sl, cw, sw] of m) { l.hidden = sl < 8; r.hidden = sl + cw >= sw - 8; }
   });
-  if ('IntersectionObserver' in window) {
+  const rest = rows.filter(s => !s.dataset.hd);
+  if (rest.length && 'IntersectionObserver' in window) {
     rowIO = new IntersectionObserver(es => {
-      for (const e of es) e.isIntersecting ? hydrateRow(e.target) : dehydrateRow(e.target);
-    }, {root: $('#main'), rootMargin: '1400px 0px'});
-    rows.forEach(s => rowIO.observe(s));
-  } else rows.forEach(hydrateRow);
+      for (const e of es) if (e.isIntersecting) { hydrateRow(e.target); rowIO.unobserve(e.target); }
+    }, {rootMargin: '1600px 0px'});
+    rest.forEach(s => rowIO.observe(s));
+  } else rest.forEach(hydrateRow);
 }
 const metaLine = v => { const m = match(v); return `<div class="mt">${m ? `<span class="m">${m}% Match</span>` : ''}${v.year ? `<span>${esc(v.year)}</span>` : ''}${v.mins ? `<span>${dur(v.mins)}</span>` : ''}${v.lang && v.lang !== 'en' ? `<span class="badge">${esc(v.lang.toUpperCase())}</span>` : ''}</div>`; };
 
@@ -668,7 +672,7 @@ function home() {
   out += row('My List', list, {all: 'list'});
   out += row('Hidden Gems', ranked(fresh.filter(v => v.gem), 7).slice(0, 20), {sub: 'from smaller makers'});
   colOrder.forEach((r, i) => {
-    out += row(r, ranked(colVids(r)).slice(0, 16), {all: 'col:' + r});
+    out += row(r, ranked(colVids(r)).slice(0, 12), {all: 'col:' + r});
     if (i === 6) out += row(taste ? 'Collections You Might Love' : 'Wander Somewhere New', tilesB, {tiles: true, all: 'collections'});
     if (i === 16) out += row('Themes to Get Lost In', THEMES.map(t => t.cols[Math.floor(rjit(t.theme, 2) * t.cols.length)].name).filter(r => colVids(r).length), {tiles: true, all: 'collections'});
   });
@@ -759,7 +763,7 @@ function results() {
 /* ---------- router ---------- */
 const TITLES = {home:'Home', collections:'Collections', list:'My List', watched:'Watched', about:'About', search:'Search'};
 function render(keep) {
-  const m = $('#main'), y = m.scrollTop;
+  const m = $('#main'), y = scrollY;
   if (view !== 'list' && view !== 'watched') editing = false;
   if (view === 'home') m.innerHTML = home();
   else if (view === 'collections') m.innerHTML = collectionsPage();
@@ -780,7 +784,7 @@ function render(keep) {
   $('#sbtn').classList.toggle('on', view === 'search');
   $('#ptitle').textContent = view === 'home' ? 'Home' : '';
   wireRows();
-  m.scrollTop = keep ? y : 0;
+  scrollTo(0, keep ? y : 0);
   onScroll();
   setDocTitle();
 }
@@ -792,7 +796,7 @@ function setDocTitle() {
 let hIdx = 0, hMax = 0;
 function updHNav() { const b = hIdx <= 0, f = hIdx >= hMax; $('#hback').disabled = b; $('#hfwd').disabled = f; $('.hnav')?.classList.toggle('off', b && f); }
 function go(v, push = true) {
-  if (v === view && !v.startsWith('col:') && !v.startsWith('ch:') && !v.startsWith('tag:')) { $('#main').scrollTo({top: 0, behavior: 'smooth'}); return; }
+  if (v === view && !v.startsWith('col:') && !v.startsWith('ch:') && !v.startsWith('tag:')) { scrollTo({top: 0, behavior: 'smooth'}); return; }
   view = v; editing = false;
   if (push) { hIdx++; hMax = hIdx; history.pushState({h: hIdx, v}, '', v === 'home' ? location.pathname : '#' + (v.startsWith('col:') ? 'c-' + encodeURIComponent(v.slice(4)) : v.startsWith('ch:') ? 'ch-' + encodeURIComponent(v.slice(3)) : v.startsWith('tag:') ? 't-' + encodeURIComponent(v.slice(4)) : v)); updHNav(); }
   render(false);
@@ -851,7 +855,7 @@ function titleHTML(v) {
   profile();
   const r = rating(v.id), resume = S.prog[v.id] && !S.watched[v.id], c = COLS.get(v.row);
   const more = similar(v, 9);
-  return `<button class="x" data-close aria-label="Close">${I.x}</button><div class="tbar"><button data-close>${I.l}Back</button></div>
+  return `<button class="x" data-close aria-label="Close">${I.x}</button><div class="tbar"><button data-close>${I.l}Back</button><span class="tt">${esc(v.title)}</span><button data-share aria-label="Share">${I.share}</button></div>
   <div class="hero" id="hero">${imgTag(v, true)}<button class="tap" data-play="${esc(v.id)}" aria-label="Play"><span>${I.play}</span></button><div class="ov"><h2>${esc(v.title)}</h2></div></div>
   <div class="tb"><h2 class="mh">${esc(v.title)}</h2>${metaLine(v)}
     <div class="mb"><button class="btn w" data-play="${esc(v.id)}">${I.play}${resume ? 'Resume' : 'Play'}</button></div>
@@ -981,8 +985,15 @@ function fixList(li, chk) { // keep checklists and bullet lists apart (browsers 
 
 /* ---------- player ---------- */
 function loadYT() {
+  if (window.YT && YT.Player) return Promise.resolve();
   if (ytReady) return ytReady;
-  ytReady = new Promise((res, rej) => { if (window.YT && YT.Player) return res(); window.onYouTubeIframeAPIReady = res; const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = rej; document.head.appendChild(s); setTimeout(rej, 8000); });
+  ytReady = new Promise((res, rej) => {
+    window.onYouTubeIframeAPIReady = res;
+    if (!$('script[src*="youtube.com/iframe_api"]')) {
+      const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { ytReady = null; rej(); }; document.head.appendChild(s);
+    }
+    setTimeout(() => { if (!(window.YT && YT.Player)) { ytReady = null; rej(); } }, 3000);
+  });
   return ytReady;
 }
 function setMediaSession(v) {
@@ -1002,29 +1013,28 @@ function play(id) {
   const hero = $('#hero'); if (!hero) return;
   S.last = {id, ts: now()}; save();
   hero.classList.add('playing'); $('#lay').classList.add('dim'); $('#hero .player')?.remove();
-  hero.insertAdjacentHTML('beforeend', '<div class="player"><div id="yt"></div></div>');
   $('#lay').scrollTo({top: 0, behavior: 'smooth'});
   const v = cur;
   setMediaSession(v);
   if (v.src && v.src !== 'yt') {
     const u = v.embed + (v.embed.includes('?') ? '&' : '?') + (v.src === 'vimeo' ? 'autoplay=1&dnt=1' : 'autoplay=1');
-    $('#hero .player').innerHTML = `<iframe src="${esc(u)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    hero.insertAdjacentHTML('beforeend', `<div class="player"><iframe src="${esc(u)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`);
     if (!S.prog[id]) S.prog[id] = {t: 60, d: 0, ts: now()}; save();
     return;
   }
   const start = S.prog[id] && !S.watched[id] ? Math.max(0, S.prog[id].t - 3) : 0;
-  if (location.protocol === 'file:') return fallback(id, 'YouTube only plays videos on a website. Open Sanplay from its web address, or watch this on YouTube.');
+  if (location.protocol === 'file:') { hero.insertAdjacentHTML('beforeend', '<div class="player"></div>'); return fallback(id, 'YouTube only plays videos on a website. Open Sanplay from its web address, or watch this on YouTube.'); }
+  const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&enablejsapi=1&rel=0&playsinline=1&modestbranding=1&start=${start}&origin=${encodeURIComponent(location.origin)}`;
+  hero.insertAdjacentHTML('beforeend', `<div class="player"><iframe id="yt" src="${esc(src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`);
   loadYT().then(() => {
     if (!cur || cur.id !== id || !$('#yt')) return;
-    ytp = new YT.Player('yt', {host: 'https://www.youtube-nocookie.com', videoId: id,
-      playerVars: {autoplay: 1, rel: 0, playsinline: 1, modestbranding: 1, start, origin: location.origin},
-      events: {onStateChange: e => {
-        $('#lay').classList.toggle('dim', e.data === 1 || e.data === 3);
-        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = e.data === 1 ? 'playing' : 'paused';
-        if (e.data === 0) finish(id);
-      }, onError: () => fallback(id, 'This video can’t be played here. The creator may have turned off embedding.')}});
+    ytp = new YT.Player('yt', {events: {onStateChange: e => {
+      $('#lay').classList.toggle('dim', e.data === 1 || e.data === 3);
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = e.data === 1 ? 'playing' : 'paused';
+      if (e.data === 0) finish(id);
+    }, onError: () => fallback(id, 'This video can’t be played here. The creator may have turned off embedding.')}});
     tick = setInterval(saveProg, 5000);
-  }).catch(() => { const p = $('#hero .player'); if (p) p.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1&start=${start}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; });
+  }).catch(() => {});
 }
 function fallback(id, msg) { const p = $('#hero .player'); if (!p || p.querySelector('.fb')) return; p.insertAdjacentHTML('beforeend', `<div class="fb"><div><p>${esc(msg)}</p><a class="btn w" href="${esc(watchURL(BY.get(id)))}" target="_blank" rel="noopener">${I.yt}Watch on ${srcName(BY.get(id))}</a></div></div>`); }
 function stopPlayer() {
@@ -1179,6 +1189,7 @@ document.addEventListener('click', e => {
   if (d.r && cur) return setRate(cur.id, +d.r);
   if (d.note !== undefined) { noteOpen = !noteOpen; if (!noteOpen) saveNote(); $('#notewrap').innerHTML = noteOpen ? noteHTML(cur) : ''; patchTitle(); if (noteOpen) { wireNote(); setTimeout(() => { $('#ned')?.focus(); $('#note')?.scrollIntoView({behavior: 'smooth', block: 'center'}); }, 50); } return; }
   if (d.close !== undefined) return closeTitle();
+  if (d.share !== undefined && cur) { const u = location.origin + location.pathname + '#v-' + encodeURIComponent(cur.id); if (navigator.share) navigator.share({title: cur.title, url: u}).catch(() => {}); else navigator.clipboard?.writeText(u).then(() => toast('Link copied')).catch(() => {}); return; }
   if (d.col) { if (cur) closeTitle(true, true); return go('col:' + d.col); }
   if (d.ch) { e.stopPropagation(); if (cur) closeTitle(true, true); return go('ch:' + d.ch); }
   if (d.tag) { e.stopPropagation(); if (cur) closeTitle(true, true); return go('tag:' + d.tag); }
@@ -1235,10 +1246,31 @@ document.addEventListener('keydown', e => {
 document.addEventListener('change', e => { if (e.target.id !== 'imp') return; const f = e.target.files[0]; if (f) f.text().then(x => merge(JSON.parse(x))).catch(() => toast('That isn’t a Sanplay backup')); });
 let qT = null;
 document.addEventListener('input', e => { if (e.target.id !== 'q') return; q = e.target.value; $('#sfield').classList.toggle('has', !!q); clearTimeout(qT); qT = setTimeout(results, 110); });
-const $hd = $('#hd'), $main = $('#main');
+const $hd = $('#hd');
 let glass = false;
-function onScroll() { const g = $main.scrollTop > 8; if (g !== glass) { glass = g; $hd.classList.toggle('glass', g); } }
-$main.addEventListener('scroll', onScroll, {passive: true});
+function onScroll() { const g = scrollY > 8; if (g !== glass) { glass = g; $hd.classList.toggle('glass', g); } }
+addEventListener('scroll', onScroll, {passive: true});
+// iOS left-edge swipe right to pop video detail page
+(() => {
+  const lay = $('#lay'), tp = $('#tp');
+  let sx = 0, sy = 0, dx = 0, swiping = false;
+  lay.addEventListener('touchstart', e => {
+    if (!isPhone() || e.touches.length !== 1 || e.touches[0].clientX > 36) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; swiping = true;
+  }, {passive: true});
+  lay.addEventListener('touchmove', e => {
+    if (!swiping) return;
+    dx = e.touches[0].clientX - sx;
+    const dy = Math.abs(e.touches[0].clientY - sy);
+    if (dx > 8 && dx > dy) { e.preventDefault(); tp.style.transition = 'none'; tp.style.transform = `translateX(${dx}px)`; }
+    else if (dy > 16) swiping = false;
+  }, {passive: false});
+  lay.addEventListener('touchend', () => {
+    if (!swiping) return; swiping = false;
+    if (dx > 90) { tp.style.transition = 'transform .2s var(--ease)'; tp.style.transform = 'translateX(100%)'; setTimeout(() => { tp.style.transition = tp.style.transform = ''; closeTitle(); }, 180); }
+    else { tp.style.transition = 'transform .22s var(--ease)'; tp.style.transform = ''; }
+  }, {passive: true});
+})();
 addEventListener('pagehide', () => { saveProg(); saveNote(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { saveProg(); saveNote(); } });
 let wasPhone = isPhone();

@@ -1,4 +1,4 @@
-const CACHE = 'sanplay-v9';
+const CACHE = 'sanplay-v10';
 const CORE = ['./', './index.html', './data.json', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', e => {
@@ -16,7 +16,19 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+  // Stale-while-revalidate for data.json & icons: instant 0ms launch, background refresh
+  if (url.pathname.endsWith('/data.json') || /\.(png|svg|webmanifest)$/.test(url.pathname)) {
+    e.respondWith(
+      caches.open(CACHE).then(c => c.match(req).then(hit => {
+        const net = fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }).catch(() => hit);
+        return hit || net;
+      }))
+    );
+    return;
+  }
   e.respondWith(
     fetch(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
