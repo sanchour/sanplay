@@ -46,6 +46,9 @@ svg{width:1em;height:1em;flex:none}
 /* ---------- top bar ---------- */
 .hd{position:fixed;inset:0 0 auto;z-index:40;height:calc(var(--hh) + var(--sat));padding:var(--sat) var(--pad) 0;display:flex;align-items:center;gap:6px;background:#000;transition:background .35s var(--ease),box-shadow .35s}
 .hd.glass{background:rgba(12,12,14,.62);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);box-shadow:0 .5px 0 rgba(255,255,255,.08)}
+.hnav{display:flex;align-items:center;gap:2px;margin-right:10px}
+.hnav .ib{width:34px;height:34px;font-size:19px}
+.hnav .ib:disabled{opacity:.28;pointer-events:none}
 .nav{display:flex;gap:4px}
 .nav button{height:36px;padding:0 14px;border-radius:999px;font-size:15px;font-weight:600;color:var(--t3);transition:color .2s,background .2s}
 .nav button:hover{color:#fff}
@@ -71,6 +74,10 @@ svg{width:1em;height:1em;flex:none}
 </head>
 <body>
 <header class="hd" id="hd">
+  <div class="hnav">
+    <button class="ib" id="hback" aria-label="Back" disabled><svg class="ic" viewBox="0 0 24 24" style="stroke-width:2.3"><path d="m15 5-7 7 7 7"/></svg></button>
+    <button class="ib" id="hfwd" aria-label="Forward" disabled><svg class="ic" viewBox="0 0 24 24" style="stroke-width:2.3"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
   <nav class="nav" id="nav">
     <button data-v="home" class="on">Home</button><button data-v="collections">Collections</button><button data-v="list">My List</button><button data-v="watched">Watched</button><button data-v="about">About</button>
   </nav>
@@ -733,10 +740,12 @@ function setDocTitle() {
   const t = view === 'home' ? '' : view.startsWith('col:') ? view.slice(4) : view.startsWith('ch:') ? view.slice(3) : view.startsWith('tag:') ? cap(view.slice(4)) : (TITLES[view] || '');
   document.title = t ? `${t} — Sanplay` : 'Sanplay';
 }
+let hIdx = 0, hMax = 0;
+function updHNav() { $('#hback').disabled = hIdx <= 0; $('#hfwd').disabled = hIdx >= hMax; }
 function go(v, push = true) {
   if (v === view && !v.startsWith('col:') && !v.startsWith('ch:') && !v.startsWith('tag:')) { $('#main').scrollTo({top: 0, behavior: 'smooth'}); return; }
   view = v; editing = false;
-  if (push) history.pushState({v}, '', v === 'home' ? location.pathname : '#' + (v.startsWith('col:') ? 'c-' + encodeURIComponent(v.slice(4)) : v.startsWith('ch:') ? 'ch-' + encodeURIComponent(v.slice(3)) : v.startsWith('tag:') ? 't-' + encodeURIComponent(v.slice(4)) : v));
+  if (push) { hIdx++; hMax = hIdx; history.pushState({h: hIdx, v}, '', v === 'home' ? location.pathname : '#' + (v.startsWith('col:') ? 'c-' + encodeURIComponent(v.slice(4)) : v.startsWith('ch:') ? 'ch-' + encodeURIComponent(v.slice(3)) : v.startsWith('tag:') ? 't-' + encodeURIComponent(v.slice(4)) : v)); updHNav(); }
   render(false);
   if (v === 'search' && !isPhone()) setTimeout(() => $('#q')?.focus(), 60);
 }
@@ -809,7 +818,7 @@ function titleHTML(v) {
 function openTitle(id, autoplay) {
   if (!BY.has(id)) return;
   if (view === 'search' && q.trim()) addRecent(q);
-  if (location.hash !== '#v-' + id) history.pushState({t: id, v: view}, '', '#v-' + id);
+  if (location.hash !== '#v-' + id) { hIdx++; hMax = hIdx; history.pushState({h: hIdx, t: id, v: view}, '', '#v-' + id); updHNav(); }
   showTitle(id, autoplay);
 }
 function showTitle(id, autoplay) {
@@ -832,7 +841,9 @@ function patchTitle() {
   const tmp = document.createElement('div'); tmp.innerHTML = titleHTML(cur);
   for (const sel of ['.acts', '.mt', '.mlt']) { const a = $('#tp ' + sel), b = tmp.querySelector(sel); if (a && b) a.replaceWith(b); }
 }
-addEventListener('popstate', () => {
+addEventListener('popstate', e => {
+  if (e.state && typeof e.state.h === 'number') hIdx = e.state.h;
+  updHNav();
   const h = location.hash;
   const m = h.match(/^#v-(.+)$/);
   if (m && BY.has(decodeURIComponent(m[1]))) return showTitle(decodeURIComponent(m[1]));
@@ -1125,6 +1136,8 @@ document.addEventListener('click', e => {
   if (d.freset !== undefined) { F = F0(); return refreshSheet(); }
   if (d.id) return openTitle(d.id);
   if (t.classList.contains('hdl')) return glide(t.parentElement.querySelector('.sl'), t.classList.contains('l') ? -1 : 1);
+  if (t.id === 'hback') return history.back();
+  if (t.id === 'hfwd') return history.forward();
   if (t.id === 'gear') return openSheet('main');
   if (t.id === 'fbtn') return openSheet('filters');
   if (t.id === 'clr') { e.preventDefault(); q = ''; $('#q').value = ''; $('#sfield').classList.remove('has'); $('#q').focus(); return results(); }
@@ -1177,7 +1190,7 @@ fetch('data.json?v=' + 1796715775).then(r => r.json()).then(d => {
   for (const t of THEMES) for (const c of t.cols) { COLS.set(c.name, c); ROWS.push(c.name); }
   const extra = [...new Set(DATA.map(v => v.row))].filter(r => !COLS.has(r));
   if (extra.length) { const t = {theme: 'More', blurb: '', cols: extra.map(n => ({name: n, blurb: ''}))}; THEMES.push(t); for (const c of t.cols) { COLS.set(c.name, c); ROWS.push(c.name); } }
-  view = routeFromHash(); render(false);
+  view = routeFromHash(); history.replaceState({h: 0, v: view}, '', location.href); updHNav(); render(false);
   const m = location.hash.match(/^#v-(.+)$/); if (m && BY.has(decodeURIComponent(m[1]))) showTitle(decodeURIComponent(m[1]));
 }).catch(() => { $('#main').innerHTML = emptyBox('Couldn’t load the library', 'Check your connection and refresh.'); });
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
