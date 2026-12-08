@@ -556,7 +556,6 @@ try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) { S = Ob
 let homeDirty = false;
 const save = () => { homeDirty = true; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Storage is full'); } };
 const rating = id => (S.rate[id] || [0])[0];
-const hidden = id => rating(id) === -1;
 const toast = t => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2000); };
 const stamp = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 let recent = []; try { recent = JSON.parse(localStorage.getItem('sanplay.recent') || '[]'); } catch (e) {}
@@ -587,7 +586,7 @@ function profile() {
   for (const v of DATA) {
     let s = 0; for (const [f, k] of feats(v)) s += (P[f] || 0) * k;
     v._aff = s;
-    v._s = s + jit(v.id, 0) * .9 + (v.gem ? .15 : 0) - (S.watched[v.id] ? 4 : 0);
+    v._s = s + jit(v.id, 0) * .9 + (v.gem ? .15 : 0) - (S.watched[v.id] ? 4 : 0) - (rating(v.id) === -1 ? 6 : 0);
   }
 }
 const touch = () => { profDirty = true; };
@@ -598,7 +597,7 @@ const rjit = (id, salt = 0) => jit(id, salt, rseed);
 const aff = v => v._aff || 0;
 const score = (v, salt = 0) => salt ? aff(v) + jit(v.id, salt) * .9 + (v.gem ? .15 : 0) - (S.watched[v.id] ? 4 : 0) : (v._s ?? 0);
 const match = v => taste ? Math.max(52, Math.min(99, Math.round(74 + 25 * Math.tanh(aff(v) / 2.5)))) : 0;
-const vis = () => DATA.filter(v => !hidden(v.id));
+const vis = () => DATA;
 const ranked = (arr, salt) => arr.map(v => [score(v, salt), v]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
 function similar(v, n = 12) {
   const T = new Set(v.tags);
@@ -607,7 +606,7 @@ function similar(v, n = 12) {
 }
 const TINTS = ['#8c1d18','#1d3f8c','#1f6b45','#8c5a14','#5b2a86','#14707a','#8a1f5c','#5f6b16','#3b4a6b','#7a3b22','#2f5d8a','#6b2f2f'];
 const tint = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return TINTS[Math.abs(h) % TINTS.length]; };
-const colVids = r => (BY_ROW.get(r) || []).filter(v => !hidden(v.id));
+const colVids = r => BY_ROW.get(r) || [];
 
 /* ================= components ================= */
 function card(v, o = {}) {
@@ -671,7 +670,7 @@ const fCount = () => ['lang', 'len', 'era'].filter(k => F[k]).length + (F.unwatc
 
 function heroPick() {
   const L = S.last && BY.get(S.last.id);
-  if (L && !hidden(L.id) && !S.watched[L.id]) return [L, 'cont'];
+  if (L && !S.watched[L.id]) return [L, 'cont'];
   if (!S.last && !taste && BY.has(ANCHOR) && !S.watched[ANCHOR]) return [BY.get(ANCHOR), 'first'];
   return [ranked(vis().filter(v => !S.watched[v.id]))[0], 'feat'];
 }
@@ -690,7 +689,7 @@ function home() {
     <div class="bbtns"><button class="btn w" data-play="${esc(h.id)}">${I.play}${pct ? 'Resume' : 'Play'}</button><button class="btn g" data-id="${esc(h.id)}">${I.info}${isPhone() ? 'Details' : 'More Info'}</button><button class="btn g icb" id="rnd" aria-label="Random video" title="Random video">${I.rnd}</button></div></div></div></section>`;
   }
   out += '<div class="rows">';
-  const cont = Object.entries(S.prog).filter(([id, p]) => BY.has(id) && !S.watched[id] && !hidden(id) && p.t > 20 && id !== h?.id).sort((a, b) => b[1].ts - a[1].ts).map(([id]) => BY.get(id));
+  const cont = Object.entries(S.prog).filter(([id, p]) => BY.has(id) && !S.watched[id] && p.t > 20 && id !== h?.id).sort((a, b) => b[1].ts - a[1].ts).map(([id]) => BY.get(id));
   out += row('Continue Watching', cont, {prog: true});
   out += row(taste ? 'Top Picks for You' : 'Start Here', recs.filter(v => v !== h).slice(0, 20));
   out += row(taste ? 'Top 10 for You Today' : 'Top 10 Today', ranked(fresh, 3).filter(v => v !== h).slice(0, 10), {ten: true});
@@ -699,7 +698,7 @@ function home() {
   out += row('Explore Collections', tilesA, {tiles: true, all: 'collections'});
   const liked = Object.entries(S.rate).filter(([id, [r]]) => r > 0 && BY.has(id)).sort((a, b) => b[1][1] - a[1][1]).slice(0, 2);
   for (const [id] of liked) out += row('Because You Liked ' + BY.get(id).title, similar(BY.get(id)));
-  const list = Object.keys(S.list).filter(id => BY.has(id) && !hidden(id)).sort((a, b) => S.list[b] - S.list[a]).map(id => BY.get(id));
+  const list = Object.keys(S.list).filter(id => BY.has(id)).sort((a, b) => S.list[b] - S.list[a]).map(id => BY.get(id));
   out += row('My List', list, {all: 'list'});
   out += row('Hidden Gems', ranked(fresh.filter(v => v.gem), 7).slice(0, 20), {sub: 'from smaller makers'});
   colOrder.forEach((r, i) => {
@@ -738,7 +737,7 @@ function aboutPage() {
   <hr>
   <h2>How it works</h2>
   <p>Videos play through their creators' own embeds. There is no autoplay, no infinite feed, and no account system.</p>
-  <p>Likes, dislikes, saved items, and finished videos adjust the ordering on Home and the match percentage. Disliking a video hides it. You can see the current weights in Settings → Your Taste.</p>
+  <p>Likes, dislikes, saved items, and finished videos adjust the ordering on Home and the match percentage. You can see the current weights in Settings → Your Taste.</p>
   <h2>Privacy &amp; data</h2>
   <p>Nothing is sent to a server. Your history, list, ratings, and notes are stored only in this browser. Use Settings → Backup to export or import them as JSON. Embedded players may set their own cookies once you press play.</p>
   <h2>Credits &amp; removal</h2>
@@ -814,7 +813,7 @@ function render(keep) {
     m.innerHTML = listPage('Watched', '', items, {edit: true, groups, empty: emptyBox('Nothing watched yet', 'Videos you finish show up here automatically.')});
   }
   else if (view.startsWith('col:')) { profile(); const r = view.slice(4), c = COLS.get(r); m.innerHTML = listPage(r, c ? c.blurb : '', ranked(colVids(r)), {empty: ''}); }
-  else if (view.startsWith('ch:')) { const ch = view.slice(3), items = DATA.filter(v => v.channel === ch && !hidden(v.id)).sort((a, b) => (+b.year || 0) - (+a.year || 0)), mins = items.reduce((s, v) => s + (v.mins || 0), 0); m.innerHTML = listPage(ch, `${items.length} video${items.length === 1 ? '' : 's'}${mins ? ' · ' + hm(mins) : ''}`, items, {empty: emptyBox('No videos found', '')}); }
+  else if (view.startsWith('ch:')) { const ch = view.slice(3), items = DATA.filter(v => v.channel === ch).sort((a, b) => (+b.year || 0) - (+a.year || 0)), mins = items.reduce((s, v) => s + (v.mins || 0), 0); m.innerHTML = listPage(ch, `${items.length} video${items.length === 1 ? '' : 's'}${mins ? ' · ' + hm(mins) : ''}`, items, {empty: emptyBox('No videos found', '')}); }
   else if (view.startsWith('tag:')) { profile(); const tag = view.slice(4), items = ranked(vis().filter(v => v.tags.includes(tag))), mins = items.reduce((s, v) => s + (v.mins || 0), 0); m.innerHTML = listPage(cap(tag), `${items.length} video${items.length === 1 ? '' : 's'}${mins ? ' · ' + hm(mins) : ''}`, items, {empty: emptyBox('No videos found', '')}); }
   const nv = view.startsWith('col:') ? 'collections' : view;
   $$('#nav button,#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === nv));
@@ -1099,7 +1098,6 @@ function setRate(id, r) {
   if (rating(id) === r) { delete S.rate[id]; toast('Rating removed'); }
   else { S.rate[id] = [r, now()]; toast(r === -1 ? 'Got it — less like this from now on' : r === 2 ? 'Loved — lots more like this coming up' : 'Liked — more like this coming up'); }
   save(); touch(); patchTitle();
-  if (r === -1 && rating(id) === -1) setTimeout(() => closeTitle(), 450);
 }
 function toggleList(id) { if (S.list[id]) { delete S.list[id]; toast('Removed from My List'); } else { S.list[id] = now(); toast('Added to My List'); } save(); touch(); cur ? patchTitle() : render(true); }
 function toggleSeen(id) { if (S.watched[id]) delete S.watched[id]; else { S.watched[id] = now(); delete S.prog[id]; } save(); touch(); cur ? patchTitle() : render(true); }
@@ -1111,13 +1109,11 @@ function sheetPage(p) {
   profile();
   if (p === 'main') {
     const w = Object.keys(S.watched).filter(id => BY.has(id)), mins = w.reduce((s, id) => s + (BY.get(id).mins || 0), 0);
-    const hid = Object.keys(S.rate).filter(id => hidden(id) && BY.has(id)).length, nn = Object.keys(S.notes).filter(id => BY.has(id)).length;
-    const liked = Object.values(S.rate).filter(r => r[0] > 0).length;
+    const nn = Object.keys(S.notes).filter(id => BY.has(id)).length;
     return `<div class="grab"></div><div class="sh"><h2>Settings</h2><button class="done" data-sclose>Done</button></div>
-    <div class="st4"><div class="st"><b>${w.length}</b><span>Watched</span></div><div class="st"><b>${hm(mins) || '0m'}</b><span>Time watched</span></div><div class="st"><b>${liked}</b><span>Liked</span></div><div class="st"><b>${Object.keys(S.list).length}</b><span>In My List</span></div></div>
+    <div class="st4"><div class="st"><b>${w.length}</b><span>Watched</span></div><div class="st"><b>${hm(mins) || '0m'}</b><span>Time watched</span></div></div>
     <div class="gp"><button class="gr" data-spush="taste"><span class="ico" style="--k:#ff375f">${I.upf}</span>Your Taste<span class="v">${taste ? '' : 'Not trained yet'}</span><span class="chv">${I.r}</span></button>
       <button class="gr" data-spush="notes"><span class="ico" style="--k:#ff9f0a">${I.note}</span>Notes<span class="v">${nn}</span><span class="chv">${I.r}</span></button>
-      <button class="gr" data-spush="hidden"><span class="ico" style="--k:#636366">${I.downf}</span>Hidden Videos<span class="v">${hid}</span><span class="chv">${I.r}</span></button>
       <button class="gr" data-spush="backup"><span class="ico" style="--k:#30d158">${I.share}</span>Backup<span class="chv" style="margin-left:auto">${I.r}</span></button>
       <button class="gr" data-v="about"><span class="ico" style="--k:#0a84ff">${I.info}</span>About Sanplay<span class="chv" style="margin-left:auto">${I.r}</span></button></div><p class="gf"></p>
     <div class="gp"><button class="gr dz" id="rst">Reset All Data</button></div><p class="gf" id="rstc"></p>`;
@@ -1145,10 +1141,6 @@ function sheetPage(p) {
   if (p === 'notes') {
     const ns = Object.entries(S.notes).filter(([id]) => BY.has(id)).sort((a, b) => b[1].ts - a[1].ts);
     return `<div class="sh sub">${back('Settings')}<h2>Notes</h2><span style="min-width:70px"></span></div>${ns.length ? `<div class="gp">${ns.map(([id, n]) => { const t = document.createElement('div'); t.innerHTML = n.h; return `<button class="gr" data-snote="${esc(id)}" style="align-items:flex-start;flex-direction:column;gap:2px"><b style="font-weight:700">${esc(BY.get(id).title)}</b><span style="color:#8e8e93;font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(t.innerText.slice(0, 200))}</span></button>`; }).join('')}</div><p class="gf"></p><div class="gp"><button class="gr a" id="expmd">Export Notes as Markdown</button></div>` : `<div class="empty" style="margin:6vh auto">${I.note}<b>No notes yet</b>Tap the note icon on any video to write one.</div>`}`;
-  }
-  if (p === 'hidden') {
-    const hid = Object.keys(S.rate).filter(id => hidden(id) && BY.has(id)).map(id => BY.get(id));
-    return `<div class="sh sub">${back('Settings')}<h2>Hidden</h2><span style="min-width:70px"></span></div>${hid.length ? `<div class="gp">${hid.map(v => `<div class="gr"><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(v.title)}</span><button class="a" style="color:var(--blue);font-weight:600" data-unhide="${esc(v.id)}">Unhide</button></div>`).join('')}</div><p class="gf">Videos you marked “Not for me”.</p>` : `<div class="empty" style="margin:6vh auto">${I.downf}<b>Nothing hidden</b>Videos you mark “Not for me” land here.</div>`}`;
   }
   if (p === 'filters') {
     const sg = (k, opts) => `<div class="sg">${opts.map(([v, l]) => `<button class="${F[k] === v ? 'on' : ''}" data-fk="${k}" data-fv="${esc(v)}">${esc(l)}</button>`).join('')}</div>`;
@@ -1250,7 +1242,6 @@ document.addEventListener('click', e => {
   if (d.vm) { S.prefs.view = d.vm; save(); return render(true); }
   if (d.edit !== undefined) { editing = !editing; return render(true); }
   if (d.tog) { S.prefs[d.tog] = !S.prefs[d.tog]; save(); return refreshSheet(); }
-  if (d.unhide) { delete S.rate[d.unhide]; save(); touch(); toast('Back in your library'); return refreshSheet(); }
   if (d.snote) { closeSheet(); return openTitle(d.snote); }
   if (d.fk) { F[d.fk] = d.fv; return refreshSheet(); }
   if (d.ftog) { F[d.ftog] = !F[d.ftog]; return refreshSheet(); }
