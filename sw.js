@@ -1,4 +1,4 @@
-const CACHE = 'sanplay-v6';
+const CACHE = 'sanplay-v7';
 const CORE = ['./', './index.html', './data.json', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', e => {
