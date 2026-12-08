@@ -352,7 +352,7 @@ mark{background:none;color:#fff;font-weight:900;text-decoration:underline;text-d
 .rpop .cb.on svg{color:#000}
 .two{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:36px}
 .d{font-size:19px;line-height:1.55;margin:0;color:#f2f2f2}
-.kv{font-size:15.5px;line-height:1.5;margin:0 0 10px;color:var(--t2)}
+.kv{font-size:19px;line-height:1.5;margin:0 0 10px;color:var(--t2)}
 .kv span{color:var(--t4)}
 .kv button{color:var(--t2);font-weight:600}.kv button:hover{color:#fff;text-decoration:underline}
 .sect{margin-top:44px}
@@ -414,7 +414,7 @@ mark{background:none;color:#fff;font-weight:900;text-decoration:underline;text-d
   .acts .play,.acts .tip{display:none}
   .two{display:block}
   .d{font-size:16.5px;margin-bottom:14px}
-  .kv{font-size:13.5px;margin:0 0 4px;color:var(--t3)}
+  .kv{font-size:16.5px;margin:0 0 6px;color:var(--t3)}
   .rm{grid-template-columns:1fr}
   .mlt{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}
   .sect{margin-top:32px}
@@ -889,13 +889,13 @@ function titleHTML(v) {
     <div class="mb"><button class="btn w" data-play="${esc(v.id)}">${I.play}${resume ? 'Resume' : 'Play'}</button></div>
     <div class="acts"><button class="btn w play" data-play="${esc(v.id)}">${I.play}${resume ? 'Resume' : 'Play'}</button>
       <button class="cb${S.list[v.id] ? ' on' : ''}" data-ls="${esc(v.id)}" data-l="My List" aria-label="My List">${S.list[v.id] ? I.bmf : I.bm}<span class="tip">${S.list[v.id] ? 'Remove from My List' : 'Add to My List'}</span></button>
+      <button class="cb${S.watched[v.id] ? ' on' : ''}" data-wt="${esc(v.id)}" data-l="Watched" aria-label="Watched">${S.watched[v.id] ? I.seenf : I.seen}<span class="tip">${S.watched[v.id] ? 'Mark as unwatched' : 'Mark as watched'}</span></button>
       <div class="rwrap" id="rwrap"><button class="cb${r ? ' on' : ''}" data-rtog data-l="${r === 2 ? 'Loved' : r === 1 ? 'Liked' : r === -1 ? 'Disliked' : 'Rate'}" aria-label="Rate">${r === 2 ? I.up2f : r === 1 ? I.upf : r === -1 ? I.downf : I.heart}<span class="tip">${r === 2 ? 'Loved' : r === 1 ? 'Liked' : r === -1 ? 'Not for me' : 'Rate'}</span></button>
         <div class="rpop" role="menu">
           <button class="cb${r === -1 ? ' on' : ''}" data-r="-1" aria-label="Not for me">${r === -1 ? I.downf : I.down}<span class="tip">Not for me</span></button>
           <button class="cb${r === 1 ? ' on' : ''}" data-r="1" aria-label="Like it">${r === 1 ? I.upf : I.up}<span class="tip">Like it</span></button>
           <button class="cb${r === 2 ? ' on' : ''}" data-r="2" aria-label="Love it">${r === 2 ? I.up2f : I.up2}<span class="tip">Love it</span></button>
         </div></div>
-      <button class="cb${S.watched[v.id] ? ' on' : ''}" data-wt="${esc(v.id)}" data-l="Watched" aria-label="Watched">${S.watched[v.id] ? I.seenf : I.seen}<span class="tip">${S.watched[v.id] ? 'Mark as unwatched' : 'Mark as watched'}</span></button>
       <button class="cb${noteOpen || S.notes[v.id] ? ' on' : ''}" data-note data-l="Notes" aria-label="Notes">${noteOpen || S.notes[v.id] ? I.notef : I.note}<span class="tip">Notes</span></button></div>
     <div id="notewrap">${noteOpen ? noteHTML(v) : ''}</div>
     <div class="two"><p class="d">${esc(v.desc)}</p>
