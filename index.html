@@ -218,21 +218,14 @@ svg{width:1em;height:1em;flex:none}
 
 <style>
 /* ---------- about ---------- */
-.about{max-width:760px;margin:0 auto;padding:calc(var(--hh) + var(--sat) + 40px) 24px 80px}
-.about .ey{color:var(--red);font-weight:800;font-size:14px;margin:0 0 10px}
-.about h1{font-size:clamp(38px,5vw,64px);font-weight:900;letter-spacing:-.035em;line-height:1;margin:0 0 18px}
-.about .lede{font-size:clamp(18px,1.5vw,22px);color:var(--t2);line-height:1.5;margin:0 0 40px}
-.about h2{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:44px 0 10px}
-.about p,.about li{font-size:17px;line-height:1.65;color:#d7d7db}
-.about ul{padding-left:1.2em}.about li{margin:6px 0}
-.about .card{background:var(--bg2);border-radius:var(--r2);padding:20px 22px;margin:18px 0}
-.about .card b{color:#fff}
-.about .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:28px 0}
-.about .stats div{background:var(--bg2);border-radius:var(--r2);padding:18px}
-.about .stats b{display:block;font-size:30px;font-weight:900;letter-spacing:-.02em}
-.about .stats span{color:var(--t3);font-size:14px}
-.about kbd{font:700 13px var(--font);background:var(--bg3);border-radius:6px;padding:2px 7px;border:1px solid var(--line)}
-.about small{color:var(--t4)}
+.about{max-width:650px;margin:0 auto;padding:calc(var(--hh) + var(--sat) + 40px) 24px 80px}
+.about h1{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:0 0 14px}
+.about h2{font-size:17px;font-weight:700;letter-spacing:-.01em;margin:32px 0 8px;color:var(--t1)}
+.about p,.about li{font-size:15.5px;line-height:1.65;color:var(--t3);margin:0 0 12px}
+.about ul{padding-left:1.2em;margin:0 0 12px}
+.about li{margin:4px 0}
+.about kbd{font:600 12.5px var(--font);color:var(--t2);background:var(--bg2);border-radius:5px;padding:1px 6px;border:1px solid var(--line)}
+.about hr{border:0;border-top:1px solid var(--line);margin:28px 0}
 </style>
 
 <style>
@@ -641,25 +634,18 @@ function collectionsPage() {
 }
 function aboutPage() {
   const chans = new Set(DATA.map(v => v.channel)).size, hrs = Math.round(DATA.reduce((s, v) => s + (v.mins || 0), 0) / 60);
-  return `<article class="about fade"><h1>A library of videos worth your one life.</h1>
-  <p class="lede">Sanplay is a hand-picked collection of video essays, documentaries, lectures and short films. Each one has something real to say about what it means to be human, and what there is in the world.</p>
-  <div class="stats"><div><b>${DATA.length.toLocaleString()}</b><span>videos</span></div><div><b>${chans.toLocaleString()}</b><span>makers</span></div><div><b>${hrs.toLocaleString()}</b><span>hours to explore</span></div></div>
-  <h2>Why it exists</h2>
-  <p>The best things on the internet are buried. Recommendation feeds are built to keep you watching, not to show you what's worth watching, so a two-hour essay that took someone a year to make sits under whatever is loud today. Sanplay flips that. Nothing is here by accident. Every video was picked because it teaches, moves, surprises or changes how you see something.</p>
-  <h2>The philosophy</h2>
-  <ul><li><b>Quality over quantity.</b> A finite library, curated, not an endless feed.</li><li><b>Curiosity first.</b> History, minds, crafts, science, cultures and the strange corners of the world sit side by side, because a good life is a wide one.</li><li><b>Respect the maker.</b> Videos play through their creators' own players, so views and credit go to the people who made them.</li><li><b>Respect your time.</b> No autoplay into the next thing, no infinite scroll, no notifications. Watch one good thing, then go live.</li></ul>
-  <h2>How videos are chosen</h2>
-  <p>Each video is verified to exist and to allow embedding. Selections favour careful research, craft and originality over clicks; clickbait, conspiracy, pseudoscience and rage content are left out. No single channel is allowed to dominate, and about half of the library comes from smaller makers who deserve a bigger audience. Videos come from YouTube, Vimeo, the Internet Archive, TED and the National Film Board of Canada.</p>
-  <h2>How the collections work</h2>
-  <p>Videos are grouped into ${ROWS.length} collections across ${THEMES.length} themes, from <i>Humans &amp; Societies</i> and <i>Mind &amp; Meaning</i> to <i>Making &amp; Mastery</i>, <i>Earth &amp; Cosmos</i> and <i>Short Films &amp; Rabbit Holes</i>. Browse them in the Collections tab or follow a topic from any video page.</p>
-  <h2>How the algorithm works</h2>
-  <div class="card"><p style="margin:0">Your 👍 and 👎, what you save to My List and what you finish all add weight to a video's <b>topics</b>, <b>channel</b> and <b>collection</b>. Home reorders itself around that, and the green <b>% Match</b> shows how well a video fits your taste. A 👎 hides the video and quietly lowers similar ones. There's a small daily shuffle so Home stays fresh. You can see exactly what it has learned in Settings → Your Taste.</p></div>
-  <h2>Your privacy</h2>
-  <p>There are no accounts, no tracking and no servers storing your data. Your history, list, ratings and notes live only in this browser. Use Settings → Backup to move them between devices. Videos play through privacy-enhanced embeds where available; the hosting platform may still set its own cookies when you press play.</p>
-  <h2>Terms of use</h2>
-  <ul><li>Sanplay is a personal, non-commercial curation project. It hosts no video files.</li><li>All videos belong to their creators and are shown through the official embedded players of their platforms, under those platforms' terms.</li><li>Descriptions are original summaries written for Sanplay. Links to Wikipedia and other sites are provided for further reading.</li><li>If you're a creator and want a video removed or credited differently, open an issue on the project's GitHub page and it will be handled promptly.</li><li>Provided as is, without warranties of any kind.</li></ul>
-  <h2>Tips</h2>
-  <ul><li>Press <kbd>/</kbd> to search, <kbd>Esc</kbd> to close.</li><li>Drag or swipe any row sideways; on a trackpad, just swipe.</li><li>Tap the note icon on any video to keep your thoughts next to it.</li><li>Add Sanplay to your home screen for a full-screen app.</li></ul>
+  return `<article class="about fade"><h1>Sanplay</h1>
+  <p>A curated library of ${DATA.length.toLocaleString()} video essays, documentaries, lectures, and short films from ${chans.toLocaleString()} channels (${hrs.toLocaleString()} hours across ${ROWS.length} collections).</p>
+  <hr>
+  <h2>How it works</h2>
+  <p>Videos are picked by hand and played through their original embeds. There is no autoplay, no infinite feed, and no account system.</p>
+  <p>Likes, dislikes, saved items, and finished videos adjust the ordering on Home and the match percentage. Disliking a video hides it. You can see the current weights in Settings → Your Taste.</p>
+  <h2>Privacy &amp; data</h2>
+  <p>Nothing is sent to a server. Your history, list, ratings, and notes are stored only in this browser. Use Settings → Backup to export or import them as JSON. Embedded players may set their own cookies once you press play.</p>
+  <h2>Credits &amp; removal</h2>
+  <p>Sanplay is a non-commercial personal project and hosts no video files. All videos belong to their creators and play via official embeds. If you are a creator and want a video removed or credited differently, open an issue on GitHub.</p>
+  <h2>Shortcuts</h2>
+  <ul><li><kbd>/</kbd> to search</li><li><kbd>Esc</kbd> to close modals or search</li></ul>
   </article>`;
 }
 
