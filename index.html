@@ -174,15 +174,15 @@ svg{width:1em;height:1em;flex:none}
 .sl.ten{--n:3.4}@media (max-width:1100px){.sl.ten{--n:2.6}}@media (max-width:760px){.sl.ten{--n:1.6}.t10 .num{font-size:96px}}
 
 /* collection tiles */
-.tile{position:relative;display:block;width:100%;aspect-ratio:16/10;border-radius:var(--r2);overflow:hidden;text-align:left;isolation:isolate;transition:transform .3s var(--spring)}
-@media (hover:hover){.tile:hover{transform:translateY(-3px)}.tile:hover img{transform:scale(1.07)}}
+.tile{position:relative;display:block;width:100%;aspect-ratio:16/10;border-radius:var(--r2);overflow:hidden;text-align:left;transform:translateZ(0);transition:box-shadow .25s,transform .2s var(--spring)}
+@media (hover:hover){.tile:hover{box-shadow:0 0 0 1.5px rgba(255,255,255,.26)}.tile:hover img{transform:scale(1.045)}}
 .tile:active{transform:scale(.97)}
-.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .6s var(--ease)}
-.tile::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(25deg,var(--tint) 12%,color-mix(in srgb,var(--tint) 62%,transparent) 48%,color-mix(in srgb,var(--tint) 10%,transparent) 100%)}
-.tile b{position:absolute;left:14px;right:14px;bottom:32px;font-size:clamp(16px,1.2vw,20px);font-weight:800;line-height:1.1;letter-spacing:-.015em;text-shadow:0 1px 10px rgba(0,0,0,.3)}
-.tile small{position:absolute;left:14px;bottom:12px;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.82)}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;transition:transform .5s var(--ease)}
+.tile::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(25deg,var(--tint) 16%,color-mix(in srgb,var(--tint) 66%,transparent) 52%,color-mix(in srgb,var(--tint) 12%,transparent) 100%)}
+.tile b{position:absolute;z-index:2;left:16px;right:16px;bottom:34px;font-size:clamp(20px,1.7vw,28px);font-weight:900;line-height:1.05;letter-spacing:-.025em;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+.tile small{position:absolute;z-index:2;left:16px;bottom:13px;font-size:13px;font-weight:700;color:rgba(255,255,255,.82)}
 .tl .tile{aspect-ratio:16/11}
-.tl .tile b{font-size:clamp(14px,1vw,17px);bottom:28px}
+.tl .tile b{font-size:clamp(18px,1.45vw,24px);bottom:32px}
 
 /* pages */
 .page{padding:calc(var(--hh) + var(--sat) + clamp(18px,2.4vw,40px)) 0 60px}
